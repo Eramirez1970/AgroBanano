@@ -39,7 +39,6 @@ Primero igualar todo lo que hace Agrosoft, módulo por módulo, y mejorar cada m
 - Documentos, manuales, videos y propuestas: Drive, carpeta AgroBanano / 02 Documentos.
 - Base de datos: Supabase, después de aprobar el prototipo.
 
-## Prototipos
-- App piloto funcional: https://claude.ai/artifact/RkVmRXbX3eRLnifuC8BXJv
+## Prototipo
+- Enlace: https://eramirez1970.github.io/AgroBanano/
 - Archivo único para Chrome: `prototipo/AgroBanano_prototipo.html`.
-- Diseño de 9 pantallas: https://claude.ai/artifact/PRuLRvPRL5HbjfoWjbqHLe
