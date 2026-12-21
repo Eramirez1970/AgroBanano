@@ -1,0 +1,11 @@
+const { JSDOM } = require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(__dirname + '/../prototipo/AgroBanano_prototipo.html','utf8').replace(/<script type="module">[\s\S]*?<\/script>/,'');
+const err=[];const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://l.test/#patio',beforeParse(w){w.requestAnimationFrame=f=>setTimeout(f,0);w.addEventListener('error',e=>err.push(e.message));}});
+const w=dom.window,$=i=>w.document.getElementById(i),r=w.document.documentElement;const esp=ms=>new Promise(x=>setTimeout(x,ms));
+(async()=>{await esp(300);$('ap-abrir').click();console.log('Panel visible:',!$('ap-panel').hidden);
+ const clic=(k,v)=>$('ap-panel').querySelector(`[data-k=${k}][data-v=${v}]`).click();
+ clic('tema','sol');clic('letra','grande');clic('vista','campo');
+ console.log('Atributos:',r.dataset.theme,r.dataset.contraste,r.dataset.letra,r.dataset.vista);
+ console.log('Guardado:',w.localStorage.getItem('agrobanano_apariencia'));
+ clic('tema','auto');console.log('Auto sin data-theme:',!r.hasAttribute('data-theme'));
+ console.log('Subtítulo sigue:',$('subt').textContent);console.log('ERRORES:',err.length?err:'ninguno');process.exit(0);})();

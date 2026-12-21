@@ -44,6 +44,7 @@ nav a[aria-current=page]{background:var(--yel);color:#15201A;font-weight:700}
     <nav aria-label="Áreas" id="nav-g"></nav>
   </div>
 </header>
+<div id="ap-panel" hidden></div>
 <div id="subnav-w"><nav aria-label="Secciones del área" id="nav-s"></nav></div>
 <div id="aviso"></div>
 
@@ -209,6 +210,17 @@ section[data-v].on{display:flex}
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <div id="print-area" aria-hidden="true"></div>
+<style id="apariencia-css">
+@media (max-width:700px){.hin{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:10px 12px}.brand{flex:1 1 auto}nav#nav-g,#nav-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav#nav-g::-webkit-scrollbar,#nav-s::-webkit-scrollbar{display:none}nav a,#nav-s a{white-space:nowrap;flex:none}main{padding:12px}section h1{font-size:26px!important}}
+.ap-btn{min-height:44px;min-width:44px;border-radius:22px;border:1px solid #3A4A40;background:transparent;color:#F4F5EF;font-weight:700;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+@media (max-width:480px){.ap-t{display:none}.ap-btn{padding:0 12px}}.brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ap-panel{max-width:1240px;margin:8px auto 0;padding:0 16px}#ap-panel[hidden]{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}.seg button[aria-pressed=true]{background:var(--deep);color:#F4F5EF;border-color:var(--deep)}
+:root[data-letra=grande] body{zoom:1.12}:root[data-letra=muygrande] body{zoom:1.25}
+:root[data-vista=compacta] main{padding:8px;gap:10px}:root[data-vista=compacta] .card{padding:12px;gap:8px;border-radius:12px}:root[data-vista=compacta] section h1{font-size:22px!important}:root[data-vista=compacta] section h1+p{display:none}:root[data-vista=compacta] .big{font-size:22px}:root[data-vista=compacta] .grid2{gap:6px}
+:root[data-vista=campo] .btn{min-height:62px;font-size:19px;border-radius:14px}:root[data-vista=campo] input,:root[data-vista=campo] select,:root[data-vista=campo] textarea{min-height:56px;font-size:19px}:root[data-vista=campo] label{font-size:15px}:root[data-vista=campo] .grid2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}:root[data-vista=campo] nav a,:root[data-vista=campo] #nav-s a{min-height:52px;font-size:17px}
+:root[data-contraste="1"]{--bg:#FFFFFF;--card:#FFFFFF;--ink:#000000;--mut:#26302A;--line:#6F7D74;--grn:#0F4F2C}:root[data-contraste="1"] .card{border:2px solid #15201A}:root[data-contraste="1"] .pill{border:1px solid currentColor}
+</style>
 <style id="print-css"></style>
 <style>#print-area{display:none}@media print{body>*:not(#print-area){display:none!important}#print-area{display:block!important}.etq{break-after:page;overflow:hidden;display:flex;align-items:center;gap:2mm;padding:1.5mm;box-sizing:border-box;font-family:Arial,sans-serif;color:#000;background:#fff}.etq svg{height:100%;width:auto;flex:none}.etq b{font-size:11pt;display:block}.etq span{font-size:7.5pt;display:block;line-height:1.2}}
 .etq-prev{display:flex;flex-wrap:wrap;gap:8px}.etq-prev .etq{border:1px dashed var(--line);border-radius:6px;background:#fff;color:#000;display:flex;align-items:center;gap:6px;padding:6px;width:190px;height:114px;box-sizing:border-box}.etq-prev svg{height:100%;width:auto}.etq-prev b{font-size:14px;display:block}.etq-prev span{font-size:11px;display:block}

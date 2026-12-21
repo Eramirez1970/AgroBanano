@@ -45,6 +45,7 @@ function ruta(){
   $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}">${esc(a[0])}</a>`).join('');
   $('nav-s').innerHTML=area[1].map(([k,n])=>`<a href="#${k}" aria-current="${k===v?'page':'false'}">${esc(n)}</a>`).join('');
   $('subnav-w').style.display=area[1].length>1?'':'none';
+  requestAnimationFrame(()=>document.querySelectorAll('#nav-g a[aria-current=page],#nav-s a[aria-current=page]').forEach(a=>{const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   if(['inventario','semana','panel','turnos','etiquetas'].includes(v))pintar();
 }
@@ -481,6 +482,27 @@ function rendimiento(per){
 }
 function vivo(){const t=ultAct?new Date(ultAct):null;const txt=!db?'Sin conexión a la base de datos':enLinea?'En vivo · actualizado '+(t?String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'):'—'):'Conectando…';
   for(const id of['pn-vivo','tr-vivo']){const el=$(id);if(!el)continue;el.classList.toggle('off',!db||!enLinea);el.querySelector('span').textContent=txt;}}
+
+/* ---------- apariencia (se guarda en cada equipo) ---------- */
+const AP_KEY='agrobanano_apariencia';
+let AP={tema:'auto',letra:'normal',vista:'normal'};
+try{AP={...AP,...JSON.parse(localStorage.getItem(AP_KEY)||'{}')};}catch{}
+function aplicarAp(){const r=document.documentElement;
+  if(AP.tema==='auto')r.removeAttribute('data-theme');else r.dataset.theme=AP.tema==='sol'?'light':AP.tema;
+  r.dataset.contraste=AP.tema==='sol'?'1':'0';r.dataset.letra=AP.letra;r.dataset.vista=AP.vista;
+  document.querySelectorAll('#ap-panel [data-k]').forEach(b=>b.setAttribute('aria-pressed',String(AP[b.dataset.k]===b.dataset.v)));}
+function guardarAp(){try{localStorage.setItem(AP_KEY,JSON.stringify(AP));}catch{}}
+(()=>{const OPC=[['tema','Tema',[['auto','Automático'],['light','Claro'],['dark','Oscuro'],['sol','Alto contraste (sol)']]],
+  ['letra','Tamaño de letra',[['normal','Normal'],['grande','Grande'],['muygrande','Muy grande']]],
+  ['vista','Modo de ver',[['normal','Normal'],['compacta','Compacta (ver más en el celular)'],['campo','Campo (botones grandes, para guantes)']]]];
+  $('ap-panel').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:20px">Apariencia</h2><button class="chip" type="button" id="ap-cerrar">Cerrar</button></div>`+
+    OPC.map(([k,t,ops])=>`<div><div class="mut" style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="seg" role="group" aria-label="${esc(t)}">${ops.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}">${esc(n)}</button>`).join('')}</div></div>`).join('')+
+    `<p class="mut" style="margin:0">Se guarda solo en este equipo. Cada celular o tablet puede tener su propia forma de ver.</p></div>`;
+  $('ap-panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){AP[b.dataset.k]=b.dataset.v;aplicarAp();guardarAp();}if(e.target.id==='ap-cerrar'){$('ap-panel').hidden=true;$('ap-abrir').setAttribute('aria-expanded','false');}});
+  const br=document.querySelector('.brand');const w=document.createElement('div');w.className='brand-row';br.replaceWith(w);w.appendChild(br);
+  w.insertAdjacentHTML('beforeend','<button class="ap-btn" type="button" id="ap-abrir" aria-expanded="false" aria-controls="ap-panel" aria-label="Apariencia" title="Apariencia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="ap-t">Apariencia</span></button>');
+  $('ap-abrir').addEventListener('click',()=>{const p=$('ap-panel');p.hidden=!p.hidden;$('ap-abrir').setAttribute('aria-expanded',String(!p.hidden));});
+  aplicarAp();})();
 
 /* ---------- modo prototipo: base en este navegador ---------- */
 let LOCAL=false;

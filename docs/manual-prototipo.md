@@ -12,6 +12,16 @@ Hay dos formas, y ninguna necesita instalar nada.
 
 Para verlo lleno, entra a **Configuración** y toca **Cargar datos de ejemplo**. Se carga una semana de una finca demo con tres lotes.
 
+## Cambiar la apariencia
+
+Toca el botón del sol, arriba a la derecha (en computadora dice **Apariencia**). Cada celular o tablet guarda su propia forma de ver.
+
+- **Tema:** automático (sigue al celular), claro, oscuro o alto contraste para trabajar al sol.
+- **Tamaño de letra:** normal, grande o muy grande.
+- **Modo de ver:** normal; compacta, para ver más datos en la pantalla del celular; o campo, con botones y casillas grandes para usar con guantes o manos mojadas.
+
+En el celular, los menús de arriba se deslizan de lado con el dedo.
+
 ## Qué hace cada rol
 
 ### Inspector de patio
