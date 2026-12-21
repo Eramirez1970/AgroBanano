@@ -530,23 +530,40 @@ function vivo(){const t=ultAct?new Date(ultAct):null;const txt=!db?'Sin conexió
 
 /* ---------- apariencia (se guarda en cada equipo) ---------- */
 const AP_KEY='agrobanano_apariencia';
+const PALETAS=[
+ ['Claros',[['banano','Banano','#F4F5EF','#1E6B42'],['cielo','Cielo','#F2F6FB','#1F6FB2']]],
+ ['Medios',[['arena','Arena','#E9E1D1','#A0522D'],['salvia','Salvia','#D7E0D3','#2F4A3A']]],
+ ['Oscuros',[['noche','Noche verde','#0E1511','#F2C230'],['grafito','Grafito','#121418','#F28C38']]],
+ ['Especiales',[['auto','Automático','#F4F5EF','#0E1511'],['sol','Alto contraste','#FFFFFF','#000000']]]];
+const OSCUROS=['noche','grafito'];
 let AP={tema:'auto',letra:'normal',vista:'normal'};
 try{AP={...AP,...JSON.parse(localStorage.getItem(AP_KEY)||'{}')};}catch{}
+if(AP.tema==='light')AP.tema='banano';if(AP.tema==='dark')AP.tema='noche';
 function aplicarAp(){const r=document.documentElement;
-  if(AP.tema==='auto')r.removeAttribute('data-theme');else r.dataset.theme=AP.tema==='sol'?'light':AP.tema;
+  if(AP.tema==='auto'){r.removeAttribute('data-theme');r.removeAttribute('data-pal');}
+  else{r.dataset.theme=OSCUROS.includes(AP.tema)?'dark':'light';if(AP.tema==='sol'||AP.tema==='banano')r.removeAttribute('data-pal');else r.dataset.pal=AP.tema;}
   r.dataset.contraste=AP.tema==='sol'?'1':'0';r.dataset.letra=AP.letra;r.dataset.vista=AP.vista;
   document.querySelectorAll('#ap-panel [data-k]').forEach(b=>b.setAttribute('aria-pressed',String(AP[b.dataset.k]===b.dataset.v)));}
 function guardarAp(){try{localStorage.setItem(AP_KEY,JSON.stringify(AP));}catch{}}
-(()=>{const OPC=[['tema','Tema',[['auto','Automático'],['light','Claro'],['dark','Oscuro'],['sol','Alto contraste (sol)']]],
-  ['letra','Tamaño de letra',[['normal','Normal'],['grande','Grande'],['muygrande','Muy grande']]],
-  ['vista','Modo de ver',[['normal','Normal'],['compacta','Compacta (ver más en el celular)'],['campo','Campo (botones grandes, para guantes)']]]];
-  $('ap-panel').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:20px">Apariencia</h2><button class="chip" type="button" id="ap-cerrar">Cerrar</button></div>`+
-    OPC.map(([k,t,ops])=>`<div><div class="mut" style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="seg" role="group" aria-label="${esc(t)}">${ops.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}">${esc(n)}</button>`).join('')}</div></div>`).join('')+
-    `<p class="mut" style="margin:0">Se guarda solo en este equipo. Cada celular o tablet puede tener su propia forma de ver.</p></div>`;
-  $('ap-panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){AP[b.dataset.k]=b.dataset.v;aplicarAp();guardarAp();}if(e.target.id==='ap-cerrar'){$('ap-panel').hidden=true;$('ap-abrir').setAttribute('aria-expanded','false');}});
+let apPrevFoco=null;
+function abrirAp(){const p=$('ap-panel');apPrevFoco=document.activeElement;p.hidden=false;document.body.classList.add('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','true');requestAnimationFrame(()=>p.querySelector('[aria-pressed=true]')?.focus());}
+function cerrarAp(){const p=$('ap-panel');if(p.hidden)return;p.hidden=true;document.body.classList.remove('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','false');apPrevFoco?.focus?.();}
+(()=>{const SEG=[['letra','Tamaño de letra',[['normal','Normal'],['grande','Grande'],['muygrande','Muy grande']]],
+  ['vista','Modo de ver',[['normal','Normal'],['compacta','Compacta','Ver más datos en el celular'],['campo','Campo','Botones grandes, para guantes']]]];
+  $('ap-panel').innerHTML=`<div class="ap-fondo" data-cerrar="1"></div><div class="ap-hoja" role="dialog" aria-modal="true" aria-labelledby="ap-tit">
+    <div class="ap-cab"><h2 id="ap-tit">Apariencia</h2><button type="button" class="ap-x" data-cerrar="1" aria-label="Cerrar">✕</button></div>
+    <div class="ap-cuerpo"><div class="ap-blq"><h3>Colores</h3>`+
+    PALETAS.map(([g,ops])=>`<div class="ap-grp">${esc(g)}</div><div class="ap-temas">${ops.map(([v,n,c1,c2])=>`<button type="button" class="ap-tema" data-k="tema" data-v="${v}"><span class="sw" aria-hidden="true"><i style="background:${c1}"></i><i style="background:${c2}"></i></span><span>${esc(n)}</span></button>`).join('')}</div>`).join('')+
+    `<p class="mut ap-nota">Automático sigue el modo claro u oscuro del celular. Alto contraste se lee mejor al sol.</p></div>`+
+    SEG.map(([k,t,ops])=>`<div class="ap-blq"><h3>${esc(t)}</h3><div class="seg" role="group" aria-label="${esc(t)}">${ops.map(([v,n,d])=>`<button type="button" data-k="${k}" data-v="${v}">${esc(n)}${d?`<small>${esc(d)}</small>`:''}</button>`).join('')}</div></div>`).join('')+
+    `<p class="mut ap-nota">Se guarda solo en este equipo. Cada celular o tablet puede tener su propia forma de ver.</p></div>
+    <div class="ap-pie"><button type="button" class="btn k" data-cerrar="1">Listo</button></div></div>`;
+  $('ap-panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){AP[b.dataset.k]=b.dataset.v;aplicarAp();guardarAp();return;}if(e.target.closest('[data-cerrar]'))cerrarAp();});
+  $('ap-panel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cerrarAp();}
+    if(e.key==='Tab'){const f=[...$('ap-panel').querySelectorAll('.ap-hoja button')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
   const br=document.querySelector('.brand');const w=document.createElement('div');w.className='brand-row';br.replaceWith(w);w.appendChild(br);
-  w.insertAdjacentHTML('beforeend','<button class="ap-btn" type="button" id="ap-abrir" aria-expanded="false" aria-controls="ap-panel" aria-label="Apariencia" title="Apariencia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="ap-t">Apariencia</span></button>');
-  $('ap-abrir').addEventListener('click',()=>{const p=$('ap-panel');p.hidden=!p.hidden;$('ap-abrir').setAttribute('aria-expanded',String(!p.hidden));});
+  w.insertAdjacentHTML('beforeend','<button class="ap-btn" type="button" id="ap-abrir" aria-expanded="false" aria-controls="ap-panel" aria-haspopup="dialog" aria-label="Apariencia" title="Apariencia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="ap-t">Apariencia</span></button>');
+  $('ap-abrir').addEventListener('click',()=>$('ap-panel').hidden?abrirAp():cerrarAp());
   aplicarAp();})();
 
 /* ---------- modo prototipo: base en este navegador ---------- */

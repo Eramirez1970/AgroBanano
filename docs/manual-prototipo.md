@@ -29,9 +29,9 @@ En esta versión de prueba el análisis de fotos con IA todavía no está activo
 
 ## Cambiar la apariencia
 
-Toca el botón del sol, arriba a la derecha (en computadora dice **Apariencia**). Cada celular o tablet guarda su propia forma de ver.
+Toca el botón del sol, arriba a la derecha (en computadora dice **Apariencia**). Se abre una ventana aparte; al terminar toca **Listo**. Cada celular o tablet guarda su propia forma de ver.
 
-- **Tema:** automático (sigue al celular), claro, oscuro o alto contraste para trabajar al sol.
+- **Colores:** seis combinaciones de dos colores. Claros: Banano y Cielo. Medios: Arena y Salvia. Oscuros: Noche verde y Grafito. También Automático (sigue el modo claro u oscuro del celular) y Alto contraste, para trabajar al sol.
 - **Tamaño de letra:** normal, grande o muy grande.
 - **Modo de ver:** normal; compacta, para ver más datos en la pantalla del celular; o campo, con botones y casillas grandes para usar con guantes o manos mojadas.
 
