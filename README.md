@@ -14,6 +14,7 @@ Software web para fincas y empacadoras de banano en Ecuador, de agentIA RAMIREZ.
 - `supabase/seed/`: datos de ejemplo de una finca demo.
 - `pruebas/`: prueba del esquema en Postgres y prueba de la app en un navegador simulado.
 - `prototipo/`: la app en un solo archivo HTML.
+- `index.html`, `manifest.json` e íconos en la raíz: lo que publica GitHub Pages en https://eramirez1970.github.io/AgroBanano/
 - `docs/`: arquitectura, decisiones, investigación de Agrosoft, mapa de módulos y manual del prototipo.
 
 ## Módulos de la app piloto

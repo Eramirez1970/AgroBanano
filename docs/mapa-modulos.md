@@ -46,3 +46,6 @@ Estado: **Hecho** = ya está en el prototipo. **F2** = siguiente. **F3** = despu
 | IA conversacional | "Pregúntale a tu finca"; después por WhatsApp | Hecho / F2 |
 | Actas selladas | Cierre de jornada sellado | Hecho |
 | Usuarios y roles | Dueño, mayordomo, inspector, exportadora | F2 |
+| (idea del socio) Varias fincas por productor | Selector de finca; cada finca con sus lotes; vista de todas juntas | Hecho |
+| (idea del socio) Panel del día primero | La app abre en "Así va el día" | Hecho |
+| (idea del socio) Ciclo del lote | Siembra, etapa, próxima cosecha (40 semanas la primera, 19 los hijos, editables), abono, fumigación y deshije | Hecho |

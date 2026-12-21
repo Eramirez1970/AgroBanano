@@ -10,7 +10,20 @@ Abre este enlace en el celular, la tablet o la computadora:
 
 No hay que instalar nada. Lo que registres se guarda solo en ese equipo.
 
-Para verlo con datos, entra a **Configuración** y toca **Cargar datos de ejemplo**. Se carga una semana de una finca demo con tres lotes.
+La app abre en **Así va el día**, el resumen de la jornada.
+
+Para verlo con datos, entra a **Configuración** y toca **Cargar datos de ejemplo**. Se cargan dos fincas demo (Hacienda La Demo con tres lotes y Finca El Porvenir con dos) con una semana de trabajo.
+
+## Instalarlo como app en el celular
+
+- **iPhone:** ábrelo en Safari, toca el botón Compartir (el cuadrado con la flecha hacia arriba), elige **Agregar a pantalla de inicio** y toca **Agregar**.
+- **Android:** ábrelo en Chrome, toca los tres puntos y elige **Agregar a pantalla principal** o **Instalar app**.
+
+Queda el ícono de AgroBanano en la pantalla y se abre como cualquier app.
+
+## Elegir la finca
+
+Debajo del nombre AgroBanano hay una lista con las fincas del productor. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
 
 En esta versión de prueba el análisis de fotos con IA todavía no está activo: los defectos, las manos y el calibre se registran a mano. Todo lo demás funciona.
 
@@ -55,6 +68,7 @@ En el celular, los menús de arriba se deslizan de lado con el dedo.
 
 ### Mayordomo o jefe de campo
 
+- **Ciclo del lote:** registra la fecha de siembra o renovación de cada lote. La ficha muestra en qué etapa está (crecimiento o en producción), cuándo viene la próxima cosecha, las últimas labores de abono, fumigación y deshije, y avisa qué lotes entran a cosecha en las próximas cuatro semanas. La primera cosecha se calcula a unas 40 semanas de la siembra y las de los hijos cada unas 19 semanas; los dos tiempos se cambian en Configuración.
 - **Etiquetas QR:** elige lote, fecha de corte, cinta y cantidad. La app numera las etiquetas y abre la impresión. Se pegan en cada racimo antes de que salga del lote.
 - **Enfunde y cintas:** racimos enfundados por lote y semana. El color de cinta sale solo.
 - **Inventario y proyección:** racimos en pie por cinta, cuáles están listos para corte y cuántas cajas se esperan en las próximas tres semanas.
@@ -81,7 +95,7 @@ En **Panel del día**, al final, escribe el responsable y toca **Sellar jornada*
 
 ## Configuración
 
-Finca, empacadora, lotes, empacadores, peso neto de caja, tolerancia, precio, porcentaje de raquis, turnos y líneas de empaque. Todo se puede cambiar.
+Productor, fincas con sus lotes (una por línea, por ejemplo `Finca La Ceiba: L01, L02, L03`), empacadora, empacadores, semanas del ciclo del lote, peso neto de caja, tolerancia, precio, porcentaje de raquis, turnos y líneas de empaque. Todo se puede cambiar.
 
 ## Lo que todavía no tiene
 

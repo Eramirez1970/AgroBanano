@@ -15,14 +15,26 @@ const semDif=(k1,k0)=>{let n=0,k=k1;while(k>k0&&n<200){k=semMenos(k,1);n++;}retu
 const DEF=['Cicatriz de empaque','Cicatriz por fricción','Mancha de látex','Estropeo o golpe','Cuello roto','Dedo corto','Dedo deforme','Sobregrado','Madurez prematura','Daño de trips','Cochinilla','Pudrición de corona','Daño de cosecha','Racimo caído'];
 const CINTAS=['amarilla','verde','azul','blanca','negra','morada','café','roja','naranja','gris','celeste','rosada'];
 const LABORES=['Enfunde','Deshoje','Deshije','Apuntalamiento','Cosecha','Fumigación','Fertilización','Riego','Limpieza de drenajes','Empaque','Otra'];
-const DEFAULT={finca:'Hacienda La Demo',empacadora:'Empacadora 1',lotes:['L01','L02','L03'],ha:{},empacadores:['EMP-1','EMP-2','EMP-3','EMP-4'],neto:41.5,tol:0.5,precio:7.25,raq:9.5,ratio:1.3,cintaBase:0,turnos:'Turno 1 06:00-14:00, Turno 2 14:00-22:00',lineas:['Línea 1','Línea 2']};
+const DEFAULT={finca:'Hacienda La Demo',empacadora:'Empacadora 1',lotes:['L01','L02','L03'],ha:{},empacadores:['EMP-1','EMP-2','EMP-3','EMP-4'],neto:41.5,tol:0.5,precio:7.25,raq:9.5,ratio:1.3,cintaBase:0,turnos:'Turno 1 06:00-14:00, Turno 2 14:00-22:00',lineas:['Línea 1','Línea 2'],cicloPrimera:40,cicloHijo:19};
 let cfg={...DEFAULT},db=null,assets=null,sample=null;
-const D={racimos:[],cajas:[],mermas:[],ordenes:[],calidad:[],enfunde:[],cosecha:[],caidos:[],foliar:[],auditoria:[],sanidad:[],labores:[],liquidaciones:[],etiquetas:[]};
+const D={racimos:[],cajas:[],mermas:[],ordenes:[],calidad:[],enfunde:[],cosecha:[],caidos:[],foliar:[],auditoria:[],sanidad:[],labores:[],liquidaciones:[],etiquetas:[],siembras:[]};
+const RAW={};
 let J=null;
 const deHoy=c=>D[c].filter(r=>r.fecha===hoy);
 const cintaDe=k=>CINTAS[((k%100)-1+(+cfg.cintaBase||0)+1200)%12];
 const sellada=()=>!!(J&&J.sellada);
 const usd=lb=>lb/cfg.neto*cfg.precio;
+/* ---------- fincas ---------- */
+const FKEY='agrobanano_finca';let FSEL='';try{FSEL=localStorage.getItem(FKEY)||'';}catch{}
+const fincas=()=>cfg.fincas&&cfg.fincas.length?cfg.fincas:[{id:'F1',nombre:cfg.finca||DEFAULT.finca,lotes:cfg.lotesBase||DEFAULT.lotes}];
+const todas=()=>FSEL==='todas'&&fincas().length>1;
+const fActual=()=>fincas().find(f=>f.id===FSEL)||fincas()[0];
+const fNombre=id=>(fincas().find(f=>f.id===id)||fincas()[0]).nombre;
+const fDe=r=>r.finca||fincas()[0].id;
+function actualizarLotes(){if(!todas()&&!fincas().some(f=>f.id===FSEL))FSEL=fincas()[0].id;
+  cfg.lotes=todas()?fincas().flatMap(f=>f.lotes.map(l=>f.nombre+' · '+l)):[...fActual().lotes];}
+function filtrar(c){const arr=RAW[c]||[];if(todas()){D[c]=arr.map(r=>r.lote!=null?{...r,lote:fNombre(fDe(r))+' · '+r.lote}:r);}else{const id=fActual().id;D[c]=arr.filter(r=>fDe(r)===id);}}
+const jornadaId=()=>fActual().id===fincas()[0].id?hoy:hoy+'_'+fActual().id;
 const minDe=h=>{const m=/^(\d{1,2}):(\d{2})/.exec(h||'');return m?+m[1]*60+ +m[2]:null;};
 function turnos(){const out=[];for(const t of String(cfg.turnos||'').split(',')){const m=/^(.*?)\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$/.exec(t.trim());if(m)out.push({n:m[1]||'Turno '+(out.length+1),ini:minDe(m[2]),fin:minDe(m[3]),txt:m[2]+' a '+m[3]});}return out.length?out:[{n:'Jornada',ini:0,fin:1440,txt:'todo el día'}];}
 function turnoDe(h){const m=minDe(h);if(m==null)return turnos()[0].n;for(const t of turnos()){if(t.ini<t.fin?(m>=t.ini&&m<t.fin):(m>=t.ini||m<t.fin))return t.n;}return 'Fuera de turno';}
@@ -31,23 +43,23 @@ let ultAct=0,enLinea=false;
 
 /* ---------- navegación por áreas ---------- */
 const AREAS=[
+ ['Indicadores',[['panel','Así va el día'],['turnos','Turnos y ranking'],['semana','Semana y dólar por caja'],['pregunta','Pregúntale a tu finca']]],
  ['Empacadora',[['etiquetas','Etiquetas QR'],['patio','Patio con IA'],['merma','Merma'],['cajas','Cajas'],['calidad','Calidad de cajas'],['orden','Orden de corte']]],
- ['Campo',[['enfunde','Enfunde y cintas'],['inventario','Inventario y proyección'],['cosecha','Cosecha'],['caidos','Racimos caídos'],['foliar','Emisión foliar'],['auditoria','Auditoría con foto'],['sanidad','Sanidad y Sigatoka']]],
+ ['Campo',[['ciclo','Ciclo del lote'],['enfunde','Enfunde y cintas'],['inventario','Inventario y proyección'],['cosecha','Cosecha'],['caidos','Racimos caídos'],['foliar','Emisión foliar'],['auditoria','Auditoría con foto'],['sanidad','Sanidad y Sigatoka']]],
  ['Personal',[['labores','Labores y costos']]],
  ['Productores',[['liquidacion','Liquidación']]],
- ['Indicadores',[['panel','Panel del día'],['turnos','Turnos y ranking'],['semana','Semana y dólar por caja'],['pregunta','Pregúntale a tu finca']]],
  ['Configuración',[['config','Configuración']]]
 ];
 const vistas=AREAS.flatMap(a=>a[1].map(x=>x[0]));
 function ruta(){
-  const v=vistas.includes(location.hash.slice(1))?location.hash.slice(1):'patio';
+  const v=vistas.includes(location.hash.slice(1))?location.hash.slice(1):'panel';
   const area=AREAS.find(a=>a[1].some(x=>x[0]===v));
   $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}">${esc(a[0])}</a>`).join('');
   $('nav-s').innerHTML=area[1].map(([k,n])=>`<a href="#${k}" aria-current="${k===v?'page':'false'}">${esc(n)}</a>`).join('');
   $('subnav-w').style.display=area[1].length>1?'':'none';
   requestAnimationFrame(()=>document.querySelectorAll('#nav-g a[aria-current=page],#nav-s a[aria-current=page]').forEach(a=>{const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  if(['inventario','semana','panel','turnos','etiquetas'].includes(v))pintar();
+  if(['inventario','semana','panel','turnos','etiquetas','ciclo'].includes(v))pintar();
 }
 
 /* ---------- secciones generadas ---------- */
@@ -57,6 +69,9 @@ function seccion(id,titulo,desc,html){const s=document.createElement('section');
 /* Formularios por esquema (módulos de registro) */
 const opt=a=>a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
 const MODS={
+ ciclo:{col:'siembras',t:'Ciclo del lote',d:'Desde la siembra hasta la cosecha. La primera cosecha llega a unas 40 semanas; después, cada hijo elegido da otra cosecha a unas 19 semanas. Los tiempos se ajustan en Configuración.',
+  campos:[['fecha','Fecha de siembra o renovación','date'],['lote','Lote','lote'],['tipo','Tipo','sel',['Siembra nueva','Resiembra','Renovación']],['ha','Hectáreas','number'],['variedad','Variedad','text']],
+  fila:r=>`<strong>${esc(r.lote)}</strong> · ${esc(r.tipo)} · ${fx(r.ha,1)} ha${r.variedad?' · '+esc(r.variedad):''}`},
  orden:{col:'ordenes',t:'Orden de corte',d:'Lo que pide la exportadora para cada día de proceso. El avance se mide con las cajas registradas.',
   campos:[['fecha','Fecha de proceso','date'],['cliente','Exportadora o cliente','text'],['tipo','Tipo de caja','text','22XU'],['marca','Marca','text'],['cajas','Cajas solicitadas','number']],
   fila:r=>{const hechas=D.cajas.filter(c=>c.fecha===r.fecha).length;const p=r.cajas?Math.min(100,hechas/r.cajas*100):0;return `<strong>${esc(r.fecha)}</strong> · ${esc(r.cliente)} · ${esc(r.tipo)} ${esc(r.marca)} · ${hechas} de ${esc(r.cajas)} cajas <span class="pill ${p>=100?'ok':p>=60?'warn':'bad'}">${fx(p,0)} %</span>`;}},
@@ -92,7 +107,7 @@ function formMod(k){
     if(tipo==='sel')return `<label>${esc(l)}<select id="${id}" required>${opt(def)}</select></label>`;
     if(tipo==='date')return `<label>${esc(l)}<input id="${id}" type="date" value="${hoy}" required></label>`;
     if(tipo==='number')return `<label>${esc(l)}<input id="${id}" type="number" step="any" inputmode="decimal" ${def!=null?`value="${esc(def)}"`:''} required></label>`;
-    return `<label>${esc(l)}<input id="${id}" type="text" ${def?`value="${esc(def)}"`:''} ${n==='enfundador'||n==='cuadrilla'||n==='marca'?'':'required'}></label>`;
+    return `<label>${esc(l)}<input id="${id}" type="text" ${def?`value="${esc(def)}"`:''} ${n==='enfundador'||n==='cuadrilla'||n==='marca'||n==='variedad'?'':'required'}></label>`;
   }).join('');
   const s=seccion(k,m.t,m.d,`<form class="card" id="form-${k}"><div class="grid2">${campos}</div><button class="btn k" type="submit" data-bloq="1">Guardar</button><p class="mut" id="res-${k}" style="margin:0"></p></form>${k==='enfunde'?'<div class="card" id="cintas-cal"></div>':''}<div class="card"><h2 style="font-size:20px">Últimos registros</h2><div id="lista-${k}" class="lista"></div></div>`);
   s.querySelector('form').addEventListener('submit',async e=>{
@@ -106,6 +121,20 @@ function formMod(k){
   });
 }
 Object.keys(MODS).forEach(formMod);
+(()=>{const s=document.querySelector('section[data-v="ciclo"]');const f=s.querySelector('form');
+  f.insertAdjacentHTML('beforebegin','<div class="card"><h2 style="font-size:20px">Próximas cosechas</h2><div id="ci-alerta" class="lista"></div></div><div class="grid2" id="ci-fichas" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>');
+  f.insertAdjacentHTML('afterbegin','<h2 style="font-size:20px">Registrar siembra o renovación</h2>');})();
+const DIA=864e5;const fechaD=f=>new Date(f+'T12:00:00');const masSem=(f,w)=>{const d=fechaD(f);d.setDate(d.getDate()+Math.round(w*7));return fechaLocal(d);};
+function ciclo(){const P=+cfg.cicloPrimera||40,S=+cfg.cicloHijo||19,hoyD=fechaD(hoy);
+  return cfg.lotes.map(l=>{const sb=D.siembras.filter(x=>x.lote===l).sort((a,b)=>a.fecha<b.fecha?1:-1)[0];
+    const lab=n=>D.labores.filter(x=>x.lote===l&&x.labor===n).sort((a,b)=>a.fecha<b.fecha?1:-1);
+    const ult=n=>{const a=lab(n);return a[0]?a[0].fecha:null;};const cnt=n=>lab(n).filter(x=>(hoyD-fechaD(x.fecha))/DIA<=56).length;
+    const cos=D.cosecha.filter(x=>x.lote===l&&(hoyD-fechaD(x.fecha))/DIA<=28).reduce((a,x)=>a+(+x.racimos||0),0);
+    const o={lote:l,abono:ult('Fertilización'),nAbono:cnt('Fertilización'),fumi:ult('Fumigación'),nFumi:cnt('Fumigación'),deshije:ult('Deshije'),cos};
+    if(!sb)return o;const ed=(hoyD-fechaD(sb.fecha))/DIA/7;o.sb=sb;o.edad=Math.floor(ed);
+    if(ed<P){o.gen=1;o.etapa='Crecimiento';o.prox=masSem(sb.fecha,P);o.pct=ed/P*100;}
+    else{const k=Math.floor((ed-P)/S)+1;o.gen=k+1;o.etapa='En producción';o.prox=masSem(sb.fecha,P+k*S);o.pct=(ed-P-(k-1)*S)/S*100;}
+    o.faltan=Math.max(0,Math.ceil((fechaD(o.prox)-hoyD)/DIA/7));return o;});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copiar]');if(!b)return;const r=D.liquidaciones.find(x=>x.id===b.dataset.copiar);if(!r)return;
   const txt=`Liquidación semana ${r.semana} - ${r.productor}\nCajas recibidas: ${r.cajasRec} de ${r.cajasOrden}\nPrecio: $${fx(r.precio,2)} + bonificación $${fx(r.bonif,2)}\nBruto: $${fx(r.bruto,2)}\nCartón y materiales: -$${fx(r.carton,2)}\nTransporte: -$${fx(r.transporte,2)}\nRetención (${fx(r.retPct,1)} %): -$${fx(r.ret,2)}\nAnticipos: -$${fx(r.anticipo,2)}\nTOTAL A PAGAR: $${fx(r.total,2)}`;
   navigator.clipboard?.writeText(txt).then(()=>{b.textContent='Copiado';},()=>{b.textContent='No se pudo copiar';});});
@@ -173,7 +202,7 @@ seccion('etiquetas','Etiquetas QR','Imprime las etiquetas antes del corte. Cada 
   <label>Cantidad de etiquetas<input id="e-cant" type="number" min="1" max="300" step="1" value="40" required></label>
   <label>Tamaño de etiqueta<select id="e-tam"><option value="50x30">50 x 30 mm (térmica)</option><option value="100x50">100 x 50 mm (térmica)</option><option value="a4">Hoja A4 (impresora normal)</option></select></label>
   </div><p class="mut" id="e-sig" style="margin:0"></p>
-  <button class="btn k" type="submit">Generar e imprimir</button><p class="mut" id="e-res" style="margin:0"></p></form>
+  <button class="btn k" type="submit" data-bloq="1">Generar e imprimir</button><p class="mut" id="e-res" style="margin:0"></p></form>
   <div class="card"><h2 style="font-size:20px">Vista previa</h2><div id="e-prev" class="etq-prev"><div class="mut">Genera etiquetas para verlas aquí.</div></div></div>
   <div class="card"><h2 style="font-size:20px">Etiquetas impresas</h2><div id="e-lista" class="lista"></div><p class="mut" style="margin:0">En el patio, la foto del racimo lee el QR y llena el lote solo (en Chrome de Android). Si no lo lee, se elige el lote a mano.</p></div>`);
 const mmdd=f=>f.slice(5,7)+f.slice(8,10);
@@ -217,13 +246,14 @@ function llenar(){
   if(!$('p-cinta').options.length)$('p-cinta').innerHTML=opt(CINTAS);
   for(const id of['ml-def','md-def'])if(!$(id).options.length)$(id).innerHTML=opt(DEF);
   if($('p-adddef').options.length<2)$('p-adddef').innerHTML='<option value="">Elegir…</option>'+opt(DEF);
-  $('subt').textContent=cfg.finca+' · '+cfg.empacadora+' · semana '+SEM.sem+' · cinta '+cintaDe(semHoy);
+  const fs=$('finca-sel');if(fs){fs.innerHTML=fincas().map(f=>`<option value="${esc(f.id)}">${esc(f.nombre)}</option>`).join('')+(fincas().length>1?'<option value="todas">Todas las fincas</option>':'');fs.value=todas()?'todas':fActual().id;}
+  $('subt').textContent=(fincas().length>1?'':fActual().nombre+' · ')+cfg.empacadora+' · semana '+SEM.sem+' · cinta '+cintaDe(semHoy);
   if(!document.activeElement||!document.activeElement.closest('#cf-form')){
-    $('cf-finca').value=cfg.finca;$('cf-emp').value=cfg.empacadora;$('cf-lotes').value=cfg.lotes.join(', ');$('cf-empac').value=cfg.empacadores.join(', ');
+    $('cf-finca').value=cfg.finca;$('cf-emp').value=cfg.empacadora;$('cf-fincas').value=fincas().map(f=>f.nombre+': '+f.lotes.join(', ')).join('\n');$('cf-p1').value=cfg.cicloPrimera;$('cf-p2').value=cfg.cicloHijo;$('cf-empac').value=cfg.empacadores.join(', ');
     $('cf-turnos').value=cfg.turnos||'';$('cf-lineas').value=(cfg.lineas||[]).join(', ');$('cf-neto').value=cfg.neto;$('cf-tol').value=cfg.tol;$('cf-precio').value=cfg.precio;$('cf-raq').value=cfg.raq;}
 }
 function aviso(txt,cls='warn'){$('aviso').innerHTML=txt?`<div class="banner ${cls}">${esc(txt)}</div>`:'';}
-function bloqueo(){const s=sellada();document.querySelectorAll('[data-bloq],#p-guardar,#c-guardar,#m-lote button[type=submit],#m-dedo button[type=submit]').forEach(b=>{if(b.closest('form')?.id?.startsWith('form-')&&b.closest('form').querySelector('input[type=date]')&&b.closest('form').querySelector('input[type=date]').value!==hoy)return;b.disabled=s;});if(s)aviso('La jornada de hoy está sellada. Los datos de hoy ya no se pueden cambiar.','ok');}
+function bloqueo(){const s=sellada()||todas();document.querySelectorAll('[data-bloq],#p-guardar,#c-guardar,#m-lote button[type=submit],#m-dedo button[type=submit]').forEach(b=>{if(b.closest('form')?.id?.startsWith('form-')&&b.closest('form').querySelector('input[type=date]')&&b.closest('form').querySelector('input[type=date]').value!==hoy)return;b.disabled=s;});if(todas())aviso('Estás viendo todas las fincas juntas. Para registrar, elige una finca arriba.','warn');else if(sellada())aviso('La jornada de hoy está sellada. Los datos de hoy ya no se pueden cambiar.','ok');}
 async function achicar(file,max=1280){const img=await createImageBitmap(file);const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));}
 function verFoto(blob,cont,alt){const u=URL.createObjectURL(blob);const im=document.createElement('img');im.src=u;im.alt=alt;im.style.cssText='width:100%;display:block;max-height:420px;object-fit:contain';cont.replaceChildren(im);return im;}
 async function subir(blob){if(!blob||!assets)return null;try{return(await assets.upload(blob)).id;}catch{return null;}}
@@ -367,10 +397,15 @@ $('g-form').addEventListener('submit',async e=>{e.preventDefault();if(!sample){$
   catch(err){$('g-r').textContent=errIA(err);}finally{$('g-btn').disabled=false;}});
 
 /* ---------- CONFIGURACIÓN ---------- */
+function parseFincas(txt){const prev=fincas();let n=prev.reduce((a,f)=>Math.max(a,parseInt(String(f.id).slice(1))||0),0);const out=[];
+  for(const line of txt.split('\n')){const m=/^([^:]+):(.*)$/.exec(line.trim());if(!m)continue;const nombre=m[1].trim();const lotes=m[2].split(',').map(x=>x.trim()).filter(Boolean).slice(0,60);if(!nombre||!lotes.length)continue;
+    const ex=prev.find(f=>f.nombre.toLowerCase()===nombre.toLowerCase()&&!out.some(o=>o.id===f.id));
+    out.push({id:ex?ex.id:'F'+(++n),nombre,lotes});}
+  return out.length?out:prev;}
 $('cf-form').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const lista=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
-  const nuevo={...cfg,finca:$('cf-finca').value.trim()||DEFAULT.finca,empacadora:$('cf-emp').value.trim()||DEFAULT.empacadora,lotes:lista($('cf-lotes').value).slice(0,60),empacadores:lista($('cf-empac').value).slice(0,60),neto:+$('cf-neto').value||41.5,tol:+$('cf-tol').value||0.5,precio:+$('cf-precio').value||7.25,raq:+$('cf-raq').value||9.5,turnos:$('cf-turnos').value.trim()||DEFAULT.turnos,lineas:lista($('cf-lineas').value).slice(0,20)};
+  const nuevo={...cfg,finca:$('cf-finca').value.trim()||DEFAULT.finca,empacadora:$('cf-emp').value.trim()||DEFAULT.empacadora,fincas:parseFincas($('cf-fincas').value),cicloPrimera:+$('cf-p1').value||40,cicloHijo:+$('cf-p2').value||19,empacadores:lista($('cf-empac').value).slice(0,60),neto:+$('cf-neto').value||41.5,tol:+$('cf-tol').value||0.5,precio:+$('cf-precio').value||7.25,raq:+$('cf-raq').value||9.5,turnos:$('cf-turnos').value.trim()||DEFAULT.turnos,lineas:lista($('cf-lineas').value).slice(0,20)};
   if(!nuevo.lineas.length)nuevo.lineas=DEFAULT.lineas;
-  if(!nuevo.lotes.length)nuevo.lotes=DEFAULT.lotes;if(!nuevo.empacadores.length)nuevo.empacadores=DEFAULT.empacadores;
+  delete nuevo.lotes;delete nuevo.lotesBase;if(!nuevo.empacadores.length)nuevo.empacadores=DEFAULT.empacadores;
   try{await db.doc('config/main').set(nuevo);$('cf-res').textContent='Configuración guardada.';}catch{$('cf-res').textContent='No se pudo guardar.';}});
 
 /* ---------- CÁLCULOS ---------- */
@@ -447,7 +482,17 @@ function pintar(){
   else if(!$('pn-acta').dataset.f){$('pn-acta').dataset.f=1;$('pn-acta').innerHTML=`<h2 style="font-size:20px">Cerrar y sellar la jornada</h2><p class="mut" style="margin:0">Al sellar, nadie puede cambiar los registros de hoy.</p><form id="ac-form" class="grid2"><label>Responsable<input id="ac-tec" type="text" required></label><label>Observaciones<input id="ac-obs" type="text"></label><button class="btn k" type="submit" style="align-self:end">Sellar jornada</button></form>`;
     $('ac-form').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const k2=calc();
       const resumen=`${k2.R.length} racimos, ${k2.C.length} cajas, merma prevista ${fx(k2.mermaLb,0)} lb ($${fx(usd(k2.mermaLb),2)}), fruta regalada $${fx(usd(k2.reg),2)}.`;
-      try{await db.doc('jornadas/'+hoy).set({sellada:true,hora:ahora(),tecnico:$('ac-tec').value.trim(),obs:$('ac-obs').value.trim(),resumen,racimos:k2.R.length,cajas:k2.C.length});}catch{}});}
+      try{if(todas())return;await db.doc('jornadas/'+jornadaId()).set({sellada:true,hora:ahora(),tecnico:$('ac-tec').value.trim(),obs:$('ac-obs').value.trim(),resumen,racimos:k2.R.length,cajas:k2.C.length});}catch{}});}
+  if(todas()){$('pn-acta').innerHTML='<p class="mut" style="margin:0">Para sellar la jornada, elige una finca arriba.</p>';delete $('pn-acta').dataset.f;}
+  // ciclo del lote
+  const ci=ciclo();
+  $('ci-fichas').innerHTML=ci.map(o=>`<div class="card" style="gap:8px"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="font-size:20px">${esc(o.lote)}</h3>${o.sb?`<span class="pill ${o.etapa==='Crecimiento'?'warn':'ok'}">${esc(o.etapa)}</span>`:''}</div>`+
+    (o.sb?`<div class="mut">${esc(o.sb.tipo)} el ${esc(o.sb.fecha)} · ${o.edad} semanas${o.sb.ha?' · '+fx(o.sb.ha,1)+' ha':''}</div>
+    <div>${o.gen===1?'Primera cosecha':'Cosecha del hijo, generación '+o.gen}: <strong>${esc(o.prox)}</strong> (${o.faltan?'en '+o.faltan+' semanas':'esta semana'})</div>
+    <div class="barra" role="img" aria-label="Avance hacia la próxima cosecha ${Math.round(o.pct)} %"><div style="width:${Math.max(3,Math.min(100,o.pct))}%"></div></div>`:'<div class="mut">Registra la fecha de siembra para ver su ciclo.</div>')+
+    `<div class="mut" style="font-size:13px">Abono: ${o.abono?esc(o.abono)+' ('+o.nAbono+' en 8 sem)':'sin registro'} · Fumigación: ${o.fumi?esc(o.fumi)+' ('+o.nFumi+' en 8 sem)':'sin registro'} · Deshije: ${o.deshije?esc(o.deshije):'sin registro'}${o.cos?' · '+o.cos+' racimos cosechados en 4 sem':''}</div></div>`).join('')||'<div class="mut">Configura los lotes de la finca.</div>';
+  const pr=ci.filter(o=>o.sb&&o.faltan<=4).sort((a,b)=>a.faltan-b.faltan);
+  $('ci-alerta').innerHTML=pr.map(o=>`<div><span><strong>${esc(o.lote)}</strong> · ${o.gen===1?'primera cosecha':'generación '+o.gen}</span><span class="pill ${o.faltan<=1?'bad':'warn'}">${o.faltan?'en '+o.faltan+' sem':'esta semana'}</span></div>`).join('')||'<div class="mut">Ningún lote entra a cosecha en las próximas 4 semanas.</div>';
   // en vivo
   vivo();
   // etiquetas
@@ -527,10 +572,11 @@ function localDb(){
 /* ---------- datos de ejemplo (finca demo de Ecuador, inventados) ---------- */
 function rnd(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
 function fechaMenos(dias){const d=new Date();d.setDate(d.getDate()-dias);return fechaLocal(d);}
-function demo(){
-  const r=rnd(20261220),pick=a=>a[Math.floor(r()*a.length)],L=cfg.lotes,E=cfg.empacadores,LN=cfg.lineas?.length?cfg.lineas:DEFAULT.lineas;
+function demo(L,seed,fid,primera){
+  const r=rnd(seed),pick=a=>a[Math.floor(r()*a.length)],E=cfg.empacadores,LN=cfg.lineas?.length?cfg.lineas:DEFAULT.lineas;
   const out={racimos:[],cajas:[],mermas:[],ordenes:[],calidad:[],enfunde:[],cosecha:[],caidos:[],foliar:[],auditoria:[],sanidad:[],labores:[],liquidaciones:[],etiquetas:[]};
-  const base=(f,h,ms)=>{const w=semanaISO(f);return{fecha:f,sem:semKey(w.anio,w.sem),hora:h,creado:ms,demo:true};};
+  const base=(f,h,ms)=>{const w=semanaISO(f);return{finca:fid,fecha:f,sem:semKey(w.anio,w.sem),hora:h,creado:ms,demo:true};};
+  out.siembras=[];L.forEach((l,i)=>{const w=[64,52,37,88,45][i%5]+Math.floor(r()*4);const f=fechaMenos(w*7);out.siembras.push({...base(f,'08:00',Date.now()-w*6048e5),lote:l,tipo:i===2?'Resiembra':'Siembra nueva',ha:+(4+r()*6).toFixed(1),variedad:'Cavendish'});});
   const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   // 6 días de empacadora (hoy y 5 anteriores)
   for(let d=5;d>=0;d--){const f=fechaMenos(d);const t0=new Date(f+'T06:30:00').getTime();
@@ -554,14 +600,18 @@ function demo(){
   for(const lote of L)for(let pl=1;pl<=3;pl++){const ha=10+Math.floor(r()*3);const hn=ha+(r()<0.2?0:1);out.foliar.push({...base(fechaMenos(2),'09:30',Date.now()-1728e5),lote,planta:pl,hAnt:ha,hAct:hn,dias:7,emision:hn-ha});
     out.sanidad.push({...base(fechaMenos(2),'10:00',Date.now()-1728e5+pl),lote,planta:pl,hf:9+Math.floor(r()*4),grado:Math.floor(r()*4),otras:''});}
   const trab=['Pedro Suárez','Juan Lindao','Miguel Pozo','Ángel Reyes','Byron Quimí'];
-  for(let d=6;d>=0;d--)for(const t of trab){const lab=pick(['Deshoje','Deshije','Apuntalamiento','Cosecha','Fumigación','Empaque']);const tar=lab==='Empaque'||lab==='Cosecha'?18:15;
+  for(let d=6;d>=0;d--)for(const t of trab){const lab=pick(['Deshoje','Deshije','Apuntalamiento','Cosecha','Fumigación','Fertilización','Empaque']);const tar=lab==='Empaque'||lab==='Cosecha'?18:15;
     out.labores.push({...base(fechaMenos(d),'15:00',Date.now()-d*864e5-r()*1e6),trabajador:t,labor:lab,lote:pick(L),cantidad:1,unidad:'jornal',tarifa:tar,valor:tar});}
-  const prods=[['Finca San José',620,598],['Finca La Esperanza',480,471],['Finca El Rosario',350,312]];
+  const prods=primera?[['Finca San José',620,598],['Finca La Esperanza',480,471],['Finca El Rosario',350,312]]:[];
   for(const [pr,o,rc] of prods){const bruto=rc*7.25,base2=bruto-rc*0.35-90,ret=base2*0.01;out.liquidaciones.push({...base(fechaMenos(1),'16:00',Date.now()-864e5),semana:SEM.sem,productor:pr,cajasOrden:o,cajasRec:rc,precio:7.25,bonif:0,carton:+(rc*0.35).toFixed(2),transporte:90,anticipo:0,retPct:1,bruto,ret,total:base2-ret,cumple:rc/o*100});}
   return out;
 }
 async function cargarDemo(){
-  if(!db)return;const datos=demo();const total=Object.values(datos).reduce((a,x)=>a+x.length,0);
+  if(!db)return;let fs=fincas();
+  if(fs.length===1&&fs[0].nombre===DEFAULT.finca){fs=[{id:fs[0].id,nombre:DEFAULT.finca,lotes:['L01','L02','L03']},{id:'F2',nombre:'Finca El Porvenir',lotes:['L01','L02']}];
+    const c={...cfg,fincas:fs};delete c.lotes;delete c.lotesBase;try{await db.doc('config/main').set(c);}catch{}}
+  const datos={};fs.forEach((f,i)=>{const d=demo(f.lotes,20261220+i*97,f.id,i===0);for(const [k,arr] of Object.entries(d))(datos[k]||(datos[k]=[])).push(...arr);});
+  const total=Object.values(datos).reduce((a,x)=>a+x.length,0);
   $('cf-demo-res').textContent='Cargando '+total+' registros de ejemplo…';
   try{if(LOCAL){for(const [c,arr] of Object.entries(datos))db.collection(c).addMany(arr);db.flush();}
     else{for(const [c,arr] of Object.entries(datos))for(const d of arr)await db.collection(c).add(d);}
@@ -575,6 +625,9 @@ async function cargarDemo(){
   $('cf-reset').addEventListener('click',()=>{if(LOCAL&&confirm('Se borran todos los datos guardados en este navegador. ¿Continuar?')){db.reset();$('cf-demo-res').textContent='Datos borrados.';}});})();
 
 /* ---------- arranque ---------- */
+let cambiarFinca=v=>{FSEL=v;try{localStorage.setItem(FKEY,v);}catch{}actualizarLotes();llenar();pintar();};
+actualizarLotes();
+$('finca-sel').addEventListener('change',e=>cambiarFinca(e.target.value));
 addEventListener('hashchange',ruta);ruta();llenar();pintar();setInterval(()=>{$('c-turno').textContent='Turno actual: '+turnoDe(ahora())+'. Se guarda solo con cada caja.';},60000);
 (async()=>{
   const sinDatos=setTimeout(()=>aviso('No se pudo llegar a la base de datos todavía. Lo que ves puede estar desactualizado.'),10000);
@@ -584,12 +637,15 @@ addEventListener('hashchange',ruta);ruta();llenar();pintar();setInterval(()=>{$(
     try{sample=await claude.use('sample');if(sample){const lim=await sample.limits?.();if(lim&&!lim.images)sample=null;}}catch{sample=null;}}
   else{LOCAL=true;db=localDb();$('cf-reset').hidden=false;}
   if(!db){clearTimeout(sinDatos);aviso('Esta vista no tiene base de datos: entra con tu cuenta para guardar.');return;}
+  {const col=db.collection.bind(db);db.collection=c=>{const q=col(c);const w=Object.create(q);w.add=d=>{if(todas()&&!d.finca)return Promise.reject({code:'sin_finca'});return q.add({finca:fActual().id,...d});};if(q.addMany)w.addMany=arr=>q.addMany(arr.map(d=>({finca:fActual().id,...d})));return w;};}
   const ok=()=>{clearTimeout(sinDatos);enLinea=true;if(!sellada())aviso(LOCAL?'Versión de prueba: los datos se guardan solo en este equipo. El análisis de fotos con IA se activa en la versión completa.':'',LOCAL?'ok':'warn');};
   const err=()=>{clearTimeout(sinDatos);enLinea=false;vivo();aviso('Se perdió la conexión con los datos. Recarga más tarde.','bad');};
   let pend=0;const repintar=()=>{ultAct=Date.now();if(pend)return;pend=requestAnimationFrame(()=>{pend=0;pintar();});};
-  db.doc('config/main').onSnapshot(s=>{if(s.exists)cfg={...DEFAULT,...s.data()};llenar();repintar();if(!s.metadata.fromCache)ok();},err);
-  db.doc('jornadas/'+hoy).onSnapshot(s=>{J=s.exists?s.data():null;repintar();},err);
-  for(const c of Object.keys(D))db.collection(c).orderBy('creado','desc').limit(800).onSnapshot(s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data()}));repintar();if(!s.metadata.fromCache)ok();},err);
+  let jUnsub=null,jKey='';const subJornada=()=>{const k=todas()?'':jornadaId();if(k===jKey)return;jKey=k;if(jUnsub)try{jUnsub();}catch{};J=null;jUnsub=k?db.doc('jornadas/'+k).onSnapshot(s=>{J=s.exists?s.data():null;repintar();},err):null;};
+  const refiltrar=()=>{actualizarLotes();for(const c of Object.keys(D))filtrar(c);subJornada();llenar();repintar();};
+  cambiarFinca=v=>{FSEL=v;try{localStorage.setItem(FKEY,v);}catch{}refiltrar();};
+  db.doc('config/main').onSnapshot(s=>{if(s.exists){const d=s.data();cfg={...DEFAULT,...d};if(!d.fincas&&d.lotes)cfg.lotesBase=d.lotes;}refiltrar();if(!s.metadata.fromCache)ok();},err);
+  for(const c of Object.keys(D))db.collection(c).orderBy('creado','desc').limit(800).onSnapshot(s=>{RAW[c]=s.docs.map(d=>({id:d.id,...d.data()}));filtrar(c);repintar();if(!s.metadata.fromCache)ok();},err);
   if(foto)$('p-analizar').disabled=!sample;
 })();
 }
