@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banano IA · App piloto</title>
+<meta name="claude:search" content="Plataforma web para fincas y empacadoras de banano: campo, empacadora, personal, productores e indicadores. Se toma la foto de cada racimo, la IA propone manos, calibre y defectos, el inspector confirma y todo queda guardado por lote antes de la piscina. Incluye merma por lote y dedo a dedo, pesaje de cajas con semáforo, panel del día y cierre de jornada con acta sellada. Tablero verde oscuro y amarillo banano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F5EF,#0E1511);--card:light-dark(#FFFFFF,#18221C);--ink:light-dark(#15201A,#EEF2EA);--mut:light-dark(#55625A,#A9B5AC);--line:light-dark(#E1E5DC,#2A372F);--deep:#15201A;--yel:#F2C230;--grn:light-dark(#1E6B42,#3FA56B);--okb:light-dark(#DDF0E3,#173A26);--okt:light-dark(#14482C,#A6E0BC);--wb:light-dark(#FFF4D6,#3A3014);--wt:light-dark(#5A4408,#F2D489);--bb:light-dark(#FBE3DC,#3F1D14);--bt:light-dark(#6E1D0B,#F5B4A0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#F4F5EF}
+.hin{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--yel);display:grid;place-items:center}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#F4F5EF;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;font-size:15px}
+nav a[aria-current=page]{background:var(--yel);color:#15201A;font-weight:700}
+.sub{font-size:13px;color:#B9C4B8}
+#subnav-w{background:var(--card);border-bottom:1px solid var(--line)}
+#nav-s{max-width:1240px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;gap:4px}
+#nav-s a{color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;font-size:15px}
+#nav-s a[aria-current=page]{background:var(--deep);color:#F4F5EF;font-weight:700}
+#aviso{max-width:1240px;margin:8px auto 0;padding:0 16px}
+.banner{padding:10px 14px;border-radius:10px;font-size:14px}
+</style>
+<header>
+  <div class="hin">
+    <div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15201A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 14c3 5 11 6 16-2"/><path d="M5 11c4 3 10 3 14-4"/></svg></span><span>Banano IA<br><span class="sub" id="subt">App piloto · cargando…</span></span></div>
+    <nav aria-label="Áreas" id="nav-g"></nav>
+  </div>
+</header>
+<div id="subnav-w"><nav aria-label="Secciones del área" id="nav-s"></nav></div>
+<div id="aviso"></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:none;font-weight:700;background:var(--grn);color:#fff}
+.btn.y{background:var(--yel);color:#15201A}.btn.k{background:var(--deep);color:#F4F5EF}.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.big{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--deep);color:#F4F5EF;border-color:var(--deep)}
+.ok{background:var(--okb);color:var(--okt)}.warn{background:var(--wb);color:var(--wt)}.bad{background:var(--bb);color:var(--bt)}
+.pill{padding:3px 9px;border-radius:7px;font-weight:700;font-size:13px;white-space:nowrap}
+section[data-v]{display:none;flex-direction:column;gap:16px}
+section[data-v].on{display:flex}
+</style>
+<main>
+
+<!-- PATIO -->
+<style>
+#foto{position:relative;min-height:260px;border-radius:14px;background:#22302A;overflow:hidden;display:grid;place-items:center;color:#C9D3C8;text-align:center}
+#foto img{width:100%;height:100%;object-fit:contain;max-height:420px}
+#ia .def{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.dec{border-radius:12px;padding:12px 14px}
+.lista{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.lista div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+</style>
+<section data-v="patio">
+  <div><h1 style="font-size:32px">Patio con IA</h1><p class="mut" style="margin:4px 0 0">Cada racimo, medido por lote antes de la piscina. Foto, IA, confirmación del inspector y listo.</p></div>
+  <div class="row">
+    <div class="card" style="flex:3 1 520px">
+      <div class="grid2">
+        <label>Lote (de la etiqueta)<select id="p-lote"></select></label>
+        <label>Cinta<select id="p-cinta"></select></label>
+        <label>Peso de balanza (lb)<input id="p-peso" type="number" inputmode="decimal" step="0.1" min="20" max="200" placeholder="68.4"></label>
+        <label>Convoy<input id="p-convoy" type="text" placeholder="31"></label>
+      </div>
+      <div id="foto"><span id="foto-txt">Toma o sube la foto del racimo</span></div>
+      <div class="row">
+        <label class="btn y" style="flex:1 1 220px;flex-direction:row;justify-content:center;align-items:center;color:#15201A;font-size:16px">Tomar o subir foto<input id="p-file" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px"></label>
+        <button class="btn" id="p-analizar" style="flex:1 1 220px" disabled>Analizar con IA</button>
+      </div>
+      <p class="mut" id="p-estado" style="margin:0">La IA propone, el inspector decide.</p>
+    </div>
+    <div class="card" style="flex:2 1 340px" id="ia">
+      <h2 style="font-size:20px">Lo que vio la IA</h2>
+      <div id="ia-body" class="mut">Aún no hay análisis. Sin foto también puedes registrar el racimo a mano.</div>
+      <div class="grid2">
+        <label>Manos<input id="p-manos" type="number" min="1" max="15" step="1"></label>
+        <label>Calibre (grados)<input id="p-calibre" type="number" min="30" max="55" step="1"></label>
+      </div>
+      <div id="p-defs" class="lista"></div>
+      <label>Agregar defecto<select id="p-adddef"><option value="">Elegir…</option></select></label>
+      <label>Decisión antes de la piscina<select id="p-dec"><option value="pasa">Pasa a la piscina</option><option value="separar_manos">Pasa, separando manos</option><option value="rechazo_total">Rechazo total</option></select></label>
+      <label>Merma prevista de este racimo (%)<input id="p-merma" type="number" min="0" max="100" step="1" value="2"></label>
+      <button class="btn k" id="p-guardar">Guardar racimo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:20px">Últimos racimos de hoy</h2>
+    <div id="p-ult" class="lista"><div class="mut">Todavía no hay racimos registrados hoy.</div></div>
+  </div>
+</section>
+
+<!-- MERMA -->
+<section data-v="merma">
+  <div><h1 style="font-size:32px">Merma</h1><p class="mut" style="margin:4px 0 0">Dos métodos: muestra por lote y dedo a dedo durante 5 minutos.</p></div>
+  <div class="row">
+    <form class="card" id="m-lote" style="flex:1 1 420px">
+      <h2 style="font-size:20px">Merma por lote</h2>
+      <div class="grid2">
+        <label>Lote<select id="ml-lote"></select></label>
+        <label>Racimos de la muestra<input id="ml-rac" type="number" min="1" step="1" required></label>
+        <label>Peso bruto (lb)<input id="ml-bruto" type="number" step="0.1" min="1" required></label>
+        <label>Peso de pinzotes (lb)<input id="ml-pinz" type="number" step="0.1" min="0" required></label>
+        <label>Peso de fruta dañada (lb)<input id="ml-dan" type="number" step="0.1" min="0" required></label>
+        <label>Defecto principal<select id="ml-def"></select></label>
+      </div>
+      <button class="btn k" type="submit">Guardar muestra</button>
+      <p class="mut" id="ml-res" style="margin:0"></p>
+    </form>
+    <form class="card" id="m-dedo" style="flex:1 1 420px">
+      <h2 style="font-size:20px">Dedo a dedo</h2>
+      <p class="mut" style="margin:0">Durante 5 minutos se juntan todos los dedos rechazados en un recipiente. Al terminar, se registran.</p>
+      <div class="row" style="align-items:center">
+        <div class="big" id="md-reloj">5:00</div>
+        <button class="btn y" type="button" id="md-start">Iniciar 5 minutos</button>
+        <button class="btn o" type="button" id="md-stop" disabled>Terminar</button>
+      </div>
+      <div class="grid2">
+        <label>Lote<select id="md-lote"></select></label>
+        <label>Dedos rechazados<input id="md-dedos" type="number" min="0" step="1" required></label>
+        <label>Peso (lb)<input id="md-peso" type="number" step="0.1" min="0" required></label>
+        <label>Defecto principal<select id="md-def"></select></label>
+      </div>
+      <button class="btn k" type="submit">Guardar dedo a dedo</button>
+    </form>
+  </div>
+  <div class="card"><h2 style="font-size:20px">Registros de merma de hoy</h2><div id="m-ult" class="lista"><div class="mut">Sin registros todavía.</div></div></div>
+</section>
+
+<!-- CAJAS -->
+<section data-v="cajas">
+  <div><h1 style="font-size:32px">Pesaje de cajas</h1><p class="mut" style="margin:4px 0 0">Semáforo por caja, empacador y fruta regalada en dólares. La foto de la caja abierta la revisa la IA.</p></div>
+  <div class="row">
+    <form class="card" id="c-form" style="flex:2 1 440px">
+      <div class="grid2">
+        <label>Peso de la caja (lb)<input id="c-peso" type="number" step="0.1" min="30" max="60" inputmode="decimal" required></label>
+        <label>Empacador<select id="c-emp"></select></label>
+        <label>Línea<select id="c-linea"></select></label>
+      </div>
+      <p class="mut" id="c-turno" style="margin:0"></p>
+      <div id="c-sem" class="dec mut" style="background:var(--bg)">Ingresa el peso para ver el semáforo.</div>
+      <div class="row">
+        <label class="btn o" style="flex:1 1 200px;flex-direction:row;justify-content:center;align-items:center;color:var(--ink);font-size:16px">Foto de caja abierta (opcional)<input id="c-file" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px"></label>
+        <button class="btn" type="button" id="c-ia" disabled style="flex:1 1 200px">Revisar caja con IA</button>
+      </div>
+      <p class="mut" id="c-iares" style="margin:0"></p>
+      <button class="btn k" type="submit" id="c-guardar">Registrar caja</button>
+    </form>
+    <div class="card" style="flex:1 1 300px">
+      <div class="grid2">
+        <div><div class="mut">Cajas hoy</div><div class="big" id="c-n">0</div></div>
+        <div><div class="mut">En rango</div><div class="big" id="c-rango">-</div></div>
+        <div><div class="mut">Fruta regalada</div><div class="big" id="c-reg">$0</div></div>
+        <div><div class="mut">Por empacador</div><div id="c-emps" class="mut">-</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><h2 style="font-size:20px">Últimas cajas</h2><div id="c-ult" class="lista"><div class="mut">Sin cajas todavía.</div></div></div>
+</section>
+
+<!-- CONFIG -->
+<section data-v="config">
+  <div><h1 style="font-size:32px">Configuración</h1><p class="mut" style="margin:4px 0 0">Finca, lotes, empacadores y caja. Se guarda para todos los que usan la app.</p></div>
+  <form class="card" id="cf-form">
+    <div class="grid2">
+      <label>Finca<input id="cf-finca" type="text"></label>
+      <label>Empacadora<input id="cf-emp" type="text"></label>
+      <label>Lotes (separados por coma)<input id="cf-lotes" type="text"></label>
+      <label>Empacadores (separados por coma)<input id="cf-empac" type="text"></label>
+      <label>Peso neto de caja (lb)<input id="cf-neto" type="number" step="0.1"></label>
+      <label>Tolerancia arriba (lb)<input id="cf-tol" type="number" step="0.1"></label>
+      <label>Precio por caja (USD)<input id="cf-precio" type="number" step="0.01"></label>
+      <label>Raquis (% del racimo)<input id="cf-raq" type="number" step="0.1"></label>
+      <label>Turnos (nombre inicio-fin, separados por coma)<input id="cf-turnos" type="text" placeholder="Turno 1 06:00-14:00, Turno 2 14:00-22:00"></label>
+      <label>Líneas de empaque (separadas por coma)<input id="cf-lineas" type="text"></label>
+    </div>
+    <button class="btn k" type="submit">Guardar configuración</button>
+    <p class="mut" id="cf-res" style="margin:0"></p>
+  </form>
+  <p class="mut">Datos de ejemplo al empezar: finca demo, lotes L01 a L03, caja 22XU de 41,5 lb a 7,25 USD. Cámbialos por los reales.</p>
+</section>
+
+</main>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<div id="print-area" aria-hidden="true"></div>
+<style id="print-css"></style>
+<style>#print-area{display:none}@media print{body>*:not(#print-area){display:none!important}#print-area{display:block!important}.etq{break-after:page;overflow:hidden;display:flex;align-items:center;gap:2mm;padding:1.5mm;box-sizing:border-box;font-family:Arial,sans-serif;color:#000;background:#fff}.etq svg{height:100%;width:auto;flex:none}.etq b{font-size:11pt;display:block}.etq span{font-size:7.5pt;display:block;line-height:1.2}}
+.etq-prev{display:flex;flex-wrap:wrap;gap:8px}.etq-prev .etq{border:1px dashed var(--line);border-radius:6px;background:#fff;color:#000;display:flex;align-items:center;gap:6px;padding:6px;width:190px;height:114px;box-sizing:border-box}.etq-prev svg{height:100%;width:auto}.etq-prev b{font-size:14px;display:block}.etq-prev span{font-size:11px;display:block}
+.vivo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.vivo i{width:10px;height:10px;border-radius:50%;background:#2E9E5B;box-shadow:0 0 0 0 rgba(46,158,91,.6);animation:pulso 1.8s infinite}.vivo.off i{background:#B54A3A;animation:none}@keyframes pulso{70%{box-shadow:0 0 0 9px rgba(46,158,91,0)}100%{box-shadow:0 0 0 0 rgba(46,158,91,0)}}@media (prefers-reduced-motion:reduce){.vivo i{animation:none}}
+.barra{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}.barra>div{height:100%;background:var(--grn);border-radius:6px}</style>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
