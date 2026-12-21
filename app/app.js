@@ -51,11 +51,20 @@ const AREAS=[
  ['Configuración',[['config','Configuración']]]
 ];
 const vistas=AREAS.flatMap(a=>a[1].map(x=>x[0]));
+const AICON={
+ 'Indicadores':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ 'Empacadora':'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+ 'Campo':'<path d="M12 21c0-6 3-10 8-12-1 6-4 10-8 12zM12 21c0-5-2-8-7-10 1 5 3 8 7 10z"/><path d="M12 21V11"/>',
+ 'Personal':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/>',
+ 'Productores':'<path d="M3 8h11v8H3zM14 11h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ 'Configuración':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
+const ACORTO={'Indicadores':'Resumen','Empacadora':'Empaque','Configuración':'Ajustes'};
+const icono=n=>`<span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AICON[n]||''}</svg></span>`;
 function ruta(){
   const v=vistas.includes(location.hash.slice(1))?location.hash.slice(1):'panel';
   const area=AREAS.find(a=>a[1].some(x=>x[0]===v));
-  $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}">${esc(a[0])}</a>`).join('');
-  $('nav-s').innerHTML=area[1].map(([k,n])=>`<a href="#${k}" aria-current="${k===v?'page':'false'}">${esc(n)}</a>`).join('');
+  $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}" aria-label="${esc(a[0])}">${icono(a[0])}<span class="lg">${esc(a[0])}</span><span class="sh" aria-hidden="true">${esc(ACORTO[a[0]]||a[0])}</span></a>`).join('');
+  $('nav-s').innerHTML=`<span class="sn-area" aria-hidden="true">${icono(area[0])}${esc(area[0])}</span>`+area[1].map(([k,n])=>`<a href="#${k}" aria-current="${k===v?'page':'false'}">${esc(n)}</a>`).join('');
   $('subnav-w').style.display=area[1].length>1?'':'none';
   requestAnimationFrame(()=>document.querySelectorAll('#nav-g a[aria-current=page],#nav-s a[aria-current=page]').forEach(a=>{const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}));
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));

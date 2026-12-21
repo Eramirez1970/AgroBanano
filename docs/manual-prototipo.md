@@ -21,6 +21,11 @@ Para verlo con datos, entra a **Configuración** y toca **Cargar datos de ejempl
 
 Queda el ícono de AgroBanano en la pantalla y se abre como cualquier app.
 
+## Moverse por la app
+
+- **En el celular:** las seis áreas están abajo, como en cualquier app: Resumen (Indicadores), Empaque (Empacadora), Campo, Personal, Productores y Ajustes (Configuración). Arriba aparecen las secciones del área elegida; se deslizan de lado con el dedo.
+- **En la computadora:** las áreas están arriba, con su ícono, y las secciones justo debajo.
+
 ## Elegir la finca
 
 Debajo del nombre AgroBanano hay una lista con las fincas del productor. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
@@ -35,7 +40,6 @@ Toca el botón del sol, arriba a la derecha (en computadora dice **Apariencia**)
 - **Tamaño de letra:** normal, grande o muy grande.
 - **Modo de ver:** normal; compacta, para ver más datos en la pantalla del celular; o campo, con botones y casillas grandes para usar con guantes o manos mojadas.
 
-En el celular, los menús de arriba se deslizan de lado con el dedo.
 
 ## Qué hace cada rol
 
