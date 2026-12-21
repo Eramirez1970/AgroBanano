@@ -2765,7 +2765,7 @@ async function leerQR(f){qrLeido=null;if(!('BarcodeDetector' in window))return;t
   const raw=(r.find(x=>String(x.rawValue).startsWith('BIA1|'))||{}).rawValue;if(!raw)return;const [,tag,lote,cinta]=raw.split('|');qrLeido={tag,lote,cinta};
   if(lote&&![...$('p-lote').options].some(o=>o.value===lote))$('p-lote').insertAdjacentHTML('beforeend',`<option value="${esc(lote)}">${esc(lote)}</option>`);
   if(lote)$('p-lote').value=lote;if(cinta&&CINTAS.includes(cinta))$('p-cinta').value=cinta;}catch{qrLeido=null;}}
-$('p-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;await leerQR(f);try{foto=await achicar(f);}catch{foto=f;}verFoto(foto,$('foto'),'Foto del racimo');$('p-analizar').disabled=!sample;$('p-estado').textContent=(qrLeido?`Etiqueta ${qrLeido.tag} leída: lote ${qrLeido.lote}. `:'')+(sample?'Foto lista. Toca Analizar con IA.':'Foto lista. La IA no está disponible en esta vista: registra a mano.');});
+$('p-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;await leerQR(f);try{foto=await achicar(f);}catch{foto=f;}verFoto(foto,$('foto'),'Foto del racimo');$('p-analizar').disabled=!sample;$('p-estado').textContent=(qrLeido?`Etiqueta ${qrLeido.tag} leída: lote ${qrLeido.lote}. `:'')+(sample?'Foto lista. Toca Analizar con IA.':'Foto lista. La IA no está disponible en esta versión: registra a mano.');});
 function pintarDefs(){$('p-defs').innerHTML=defs.map((d,i)=>`<div><span><strong>${esc(d.nombre)}</strong> · ${esc(d.severidad||'media')}${d.origen==='ia'?' · IA':''}</span><button class="chip" data-i="${i}" aria-label="Quitar ${esc(d.nombre)}">Quitar</button></div>`).join('')||'<div class="mut">Sin defectos marcados.</div>';}
 pintarDefs();
 $('p-defs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.preventDefault();defs.splice(+b.dataset.i,1);pintarDefs();});
@@ -2886,7 +2886,7 @@ $('s-guardar').addEventListener('click',async()=>{if(!db||sellada())return;const
 const SUG=['¿Qué lote tiene más merma esta semana?','¿Cuánta fruta regalamos hoy y quién empaca con sobrepeso?','¿Cuántas cajas puedo proyectar para la próxima semana?','¿Cómo va la Sigatoka por lote?'];
 $('g-sug').innerHTML=SUG.map(s=>`<button type="button" class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join('');
 $('g-sug').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('g-q').value=b.dataset.s;}});
-$('g-form').addEventListener('submit',async e=>{e.preventDefault();if(!sample){$('g-r').textContent='La IA no está disponible en esta vista.';return;}
+$('g-form').addEventListener('submit',async e=>{e.preventDefault();if(!sample){$('g-r').textContent='La IA no está disponible en esta versión.';return;}
   const k=calc();const inv=inventario();const sems=semanas();
   const ctx={finca:cfg.finca,hoy,semana:SEM.sem,cinta_actual:cintaDe(semHoy),hoy_resumen:{racimos:deHoy('racimos').length,cajas:deHoy('cajas').length,merma_lb:+k.mermaLb.toFixed(0),merma_usd:+usd(k.mermaLb).toFixed(2),regalada_usd:+usd(k.reg).toFixed(2),por_lote:Object.fromEntries(Object.entries(k.lotes).map(([l,x])=>[l,{racimos:x.rac,peso_prom:x.rac?+(x.peso/x.rac).toFixed(1):null,pct_con_defectos:x.rac?Math.round(x.conDef/x.rac*100):null,rechazos:x.rech,merma_pct:x.fruta?+(x.mermaLb/x.fruta*100).toFixed(1):null}])),empacadores:k.emp},
     semanas:sems.slice(0,6),inventario:inv.filas.slice(0,40).map(f=>({lote:f.lote,cinta:f.cinta,edad:f.edad,en_pie:f.enPie})),proyeccion_cajas:inv.proy,
@@ -3113,7 +3113,7 @@ addEventListener('hashchange',ruta);ruta();llenar();pintar();setInterval(()=>{$(
     try{sample=await claude.use('sample');if(sample){const lim=await sample.limits?.();if(lim&&!lim.images)sample=null;}}catch{sample=null;}}
   else{LOCAL=true;db=localDb();$('cf-reset').hidden=false;}
   if(!db){clearTimeout(sinDatos);aviso('Esta vista no tiene base de datos: entra con tu cuenta para guardar.');return;}
-  const ok=()=>{clearTimeout(sinDatos);enLinea=true;if(!sellada())aviso(LOCAL?'Modo prototipo: los datos se guardan solo en este navegador. La IA de fotos funciona dentro de Claude.':'',LOCAL?'ok':'warn');};
+  const ok=()=>{clearTimeout(sinDatos);enLinea=true;if(!sellada())aviso(LOCAL?'Versión de prueba: los datos se guardan solo en este equipo. El análisis de fotos con IA se activa en la versión completa.':'',LOCAL?'ok':'warn');};
   const err=()=>{clearTimeout(sinDatos);enLinea=false;vivo();aviso('Se perdió la conexión con los datos. Recarga más tarde.','bad');};
   let pend=0;const repintar=()=>{ultAct=Date.now();if(pend)return;pend=requestAnimationFrame(()=>{pend=0;pintar();});};
   db.doc('config/main').onSnapshot(s=>{if(s.exists)cfg={...DEFAULT,...s.data()};llenar();repintar();if(!s.metadata.fromCache)ok();},err);

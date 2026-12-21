@@ -4,13 +4,15 @@ Versión de prueba, diciembre de 2026. Los datos de ejemplo son inventados.
 
 ## Cómo abrirlo
 
-Hay dos formas, y ninguna necesita instalar nada.
+Abre este enlace en el celular, la tablet o la computadora:
 
-1. **Dentro de Claude** (la versión completa, con IA en las fotos):
-   https://claude.ai/artifact/RkVmRXbX3eRLnifuC8BXJv
-2. **En Chrome, sin Claude:** descarga `AgroBanano_prototipo.html` (está en Drive, carpeta AgroBanano / 01 Codigo, y en GitHub, carpeta `prototipo`) y ábrelo con doble clic. Funciona todo menos el análisis de fotos con IA. Los datos se quedan guardados solo en ese navegador.
+**https://eramirez1970.github.io/AgroBanano/**
 
-Para verlo lleno, entra a **Configuración** y toca **Cargar datos de ejemplo**. Se carga una semana de una finca demo con tres lotes.
+No hay que instalar nada. Lo que registres se guarda solo en ese equipo.
+
+Para verlo con datos, entra a **Configuración** y toca **Cargar datos de ejemplo**. Se carga una semana de una finca demo con tres lotes.
+
+En esta versión de prueba el análisis de fotos con IA todavía no está activo: los defectos, las manos y el calibre se registran a mano. Todo lo demás funciona.
 
 ## Cambiar la apariencia
 
@@ -29,9 +31,8 @@ En el celular, los menús de arriba se deslizan de lado con el dedo.
 1. Entra a **Empacadora → Patio con IA**.
 2. Toma la foto del racimo con la etiqueta QR a la vista. En Chrome de Android el lote y la cinta se llenan solos con la etiqueta.
 3. Escribe el peso que marca la balanza.
-4. Toca **Analizar con IA**. La IA propone manos, calibre, defectos y si el racimo pasa, pasa separando manos o se rechaza.
-5. Revisa. Si algo está mal, corrígelo. Cada corrección queda anotada.
-6. Toca **Guardar racimo**.
+4. Registra manos, calibre y defectos, y decide si el racimo pasa, pasa separando manos o se rechaza. En la versión completa la IA lo propone a partir de la foto y tú solo confirmas o corriges.
+5. Toca **Guardar racimo**.
 
 ### Encargado de merma
 
@@ -44,8 +45,7 @@ En el celular, los menús de arriba se deslizan de lado con el dedo.
 1. **Empacadora → Cajas**.
 2. Elige el empacador y la línea. Escribe el peso.
 3. El semáforo dice si la caja está en rango, baja de peso o con sobrepeso.
-4. Si quieres, toma la foto de la caja abierta y la IA revisa el acomodo.
-5. Toca **Registrar caja**. El turno se guarda solo.
+4. Toca **Registrar caja**. El turno se guarda solo.
 
 ### Calidad de despacho
 
@@ -59,16 +59,16 @@ En el celular, los menús de arriba se deslizan de lado con el dedo.
 - **Enfunde y cintas:** racimos enfundados por lote y semana. El color de cinta sale solo.
 - **Inventario y proyección:** racimos en pie por cinta, cuáles están listos para corte y cuántas cajas se esperan en las próximas tres semanas.
 - **Cosecha, Racimos caídos, Emisión foliar:** registros por lote.
-- **Auditoría con foto:** toma la foto de la planta, elige el tipo de hallazgo y toca donde lo ves. La IA también sugiere.
-- **Sanidad y Sigatoka:** foto de la hoja; la IA estima el grado.
+- **Auditoría con foto:** toma la foto de la planta, elige el tipo de hallazgo y toca donde lo ves.
+- **Sanidad y Sigatoka:** foto de la hoja y grado de Sigatoka por planta. En la versión completa la IA estima el grado.
 - **Labores y costos:** qué hizo cada trabajador, en qué lote y cuánto cuesta.
 
 ### Dueño
 
-- **Indicadores → Panel del día:** racimos, cajas, ratio, merma prevista en dólares, fruta regalada y acierto de la IA, por lote. Se actualiza solo.
+- **Indicadores → Panel del día:** racimos, cajas, ratio, merma prevista en dólares, fruta regalada y acierto de la IA (en la versión completa), por lote. Se actualiza solo.
 - **Turnos y ranking:** cómo rinde cada turno, qué embalador tiene más cajas en rango y qué línea es más rápida.
 - **Semana y dólar por caja:** el costo de cada caja semana a semana (labores, merma y fruta regalada).
-- **Pregúntale a tu finca:** escribe una pregunta normal y la IA responde con los datos registrados.
+- **Pregúntale a tu finca:** en la versión completa, escribes una pregunta normal y la IA responde con los datos registrados.
 
 ### Exportadora
 
