@@ -2,13 +2,19 @@
 
 Software web para fincas y empacadoras de banano en Ecuador, de agentIA RAMIREZ. Controla racimos, merma y peso por lote antes de la piscina, con IA en las fotos y balanzas conectadas. Todo funciona en el navegador; no hay que instalar nada en ninguna computadora.
 
+## Abrir el prototipo
+
+- Dentro de Claude, con IA: https://claude.ai/artifact/RkVmRXbX3eRLnifuC8BXJv
+- En Chrome, sin instalar nada: descargar `prototipo/AgroBanano_prototipo.html` y abrirlo. En Configuración, "Cargar datos de ejemplo".
+
 ## Carpetas
 
 - `app/`: app piloto web (`index.html`, `app.js`, `qr.js`). Hoy corre como artifact de Claude con su base de datos temporal.
 - `supabase/migrations/`: esquema de la base de datos real (Postgres multiempresa con seguridad por fila).
 - `supabase/seed/`: datos de ejemplo de una finca demo.
 - `pruebas/`: prueba del esquema en Postgres y prueba de la app en un navegador simulado.
-- `docs/`: arquitectura y decisiones técnicas.
+- `prototipo/`: la app en un solo archivo HTML.
+- `docs/`: arquitectura, decisiones, investigación de Agrosoft, mapa de módulos y manual del prototipo.
 
 ## Módulos de la app piloto
 

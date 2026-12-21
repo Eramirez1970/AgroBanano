@@ -482,15 +482,87 @@ function rendimiento(per){
 function vivo(){const t=ultAct?new Date(ultAct):null;const txt=!db?'Sin conexión a la base de datos':enLinea?'En vivo · actualizado '+(t?String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'):'—'):'Conectando…';
   for(const id of['pn-vivo','tr-vivo']){const el=$(id);if(!el)continue;el.classList.toggle('off',!db||!enLinea);el.querySelector('span').textContent=txt;}}
 
+/* ---------- modo prototipo: base en este navegador ---------- */
+let LOCAL=false;
+function localDb(){
+  const KEY='agrobanano_db_v1';let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}');}catch{S={};}
+  const subs=new Set();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch{aviso('El navegador ya no tiene espacio para más datos.','bad');}};
+  const emit=()=>subs.forEach(f=>f());
+  addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue||'{}');}catch{}emit();}});
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  return{
+    reset(){S={};save();emit();},
+    collection(name){const q={_l:800,orderBy(){return q;},limit(n){q._l=n;return q;},
+      add:async d=>{const id=nid();(S[name]||(S[name]={}))[id]=d;save();emit();return{id};},
+      addMany(arr){const c=S[name]||(S[name]={});for(const d of arr)c[nid()]=d;},
+      onSnapshot(next){const fn=()=>{const docs=Object.entries(S[name]||{}).sort((a,b)=>(b[1].creado||0)-(a[1].creado||0)).slice(0,q._l).map(([id,d])=>({id,data:()=>d}));next({docs,metadata:{fromCache:false}});};subs.add(fn);fn();return()=>subs.delete(fn);}};return q;},
+    doc(path){const [c,id]=path.split('/');return{set:async d=>{(S[c]||(S[c]={}))[id]=d;save();emit();},
+      onSnapshot(next){const fn=()=>{const d=S[c]?.[id];next({exists:!!d,data:()=>d,metadata:{fromCache:false}});};subs.add(fn);fn();return()=>subs.delete(fn);}};},
+    flush(){save();emit();}
+  };
+}
+
+/* ---------- datos de ejemplo (finca demo de Ecuador, inventados) ---------- */
+function rnd(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
+function fechaMenos(dias){const d=new Date();d.setDate(d.getDate()-dias);return fechaLocal(d);}
+function demo(){
+  const r=rnd(20261220),pick=a=>a[Math.floor(r()*a.length)],L=cfg.lotes,E=cfg.empacadores,LN=cfg.lineas?.length?cfg.lineas:DEFAULT.lineas;
+  const out={racimos:[],cajas:[],mermas:[],ordenes:[],calidad:[],enfunde:[],cosecha:[],caidos:[],foliar:[],auditoria:[],sanidad:[],labores:[],liquidaciones:[],etiquetas:[]};
+  const base=(f,h,ms)=>{const w=semanaISO(f);return{fecha:f,sem:semKey(w.anio,w.sem),hora:h,creado:ms,demo:true};};
+  const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  // 6 días de empacadora (hoy y 5 anteriores)
+  for(let d=5;d>=0;d--){const f=fechaMenos(d);const t0=new Date(f+'T06:30:00').getTime();
+    const nr=d===0?Math.min(110,Math.max(12,Math.floor((Date.now()-t0)/6e5))):110;let n=0;
+    for(let i=0;i<nr;i++){const m=390+i*6;const lote=L[i%L.length];const peso=+(58+r()*22+(lote===L[2]?-4:0)).toFixed(1);const def=r()<0.28?[pick(DEF.slice(0,12))]:[];const rech=r()<0.035;
+      const dec=rech?'rechazo_total':def.length&&r()<0.4?'separar_manos':'pasa';n++;
+      out.racimos.push({...base(f,hh(m),t0+i*36e4),turno:turnoDe(hh(m)),lote,tag:`${lote}-${mmdd(f)}-${String(n).padStart(3,'0')}`,qr:r()<0.9,cinta:cintaDe(semMenos(semHoy,12)),convoy:String(1+Math.floor(i/12)),peso,manos:7+Math.floor(r()*3),calibre:39+Math.floor(r()*6),decision:dec,merma:dec==='rechazo_total'?100:def.length?+(4+r()*8).toFixed(1):+(1+r()*2).toFixed(1),defectos:def,ia:{manos:8,decision:dec,defectos:def},corregido:r()<0.12});}
+    const nc=Math.round(nr*1.27);
+    for(let i=0;i<nc;i++){const m=400+Math.floor(i*6/1.27);const emp=E[i%E.length];const sesgo=emp===E[1]?0.35:emp===E[3]?0.2:0;const p=+(cfg.neto-0.1+r()*0.9+sesgo).toFixed(1);
+      out.cajas.push({...base(f,hh(m),t0+i*36e4/1.27+3e5),turno:turnoDe(hh(m)),linea:LN[i%LN.length],peso:p,empacador:emp,estado:semaforo(p)?.t||'',enRango:p>=cfg.neto&&p<=cfg.neto+cfg.tol,regalada:Math.max(0,+(p-cfg.neto).toFixed(1))});}
+    for(const lote of L){const fruta=180+r()*60,pinz=fruta*0.095;out.mermas.push({...base(f,'10:15',t0+4e6),tipo:'lote',lote,racimos:3,bruto:+(fruta+pinz).toFixed(1),pinzote:+pinz.toFixed(1),danado:+(fruta*(0.025+r()*0.04)).toFixed(1),pct:0,defecto:pick(DEF.slice(0,6))});
+      const m=out.mermas[out.mermas.length-1];m.pct=m.danado/(m.bruto-m.pinzote)*100;}
+    out.ordenes.push({...base(f,'06:00',t0-18e5),cliente:'Exportadora Demo S.A.',tipo:'22XU',marca:'Costa Verde',cajas:d===0?160:140});
+    out.etiquetas.push({...base(f,'05:40',t0-3e6),fechaCorte:f,lote:L[0],cinta:cintaDe(semMenos(semHoy,12)),desde:1,hasta:60,cantidad:60,tam:'50x30'});
+  }
+  // campo: 14 semanas de enfunde, cosecha y caídos
+  for(let k=0;k<15;k++){const sk=semMenos(semHoy,k);const f=fechaMenos(k*7+1);
+    for(const lote of L){const enf=Math.round(380+r()*80);out.enfunde.push({...base(f,'07:00',Date.now()-k*6048e5-1e7),sem:sk,lote,cantidad:enf,cinta:cintaDe(sk),enfundador:pick(['Luis Mero','Carlos Vera','Jaime Tomalá'])});
+      if(k>=11){const cs=Math.round(enf*(k===11?0.3:k===12?0.45:0.2));out.cosecha.push({...base(fechaMenos(1),'08:00',Date.now()-864e5),lote,cintaSem:sk%100,racimos:cs,cinta:cintaDe(sk),edad:k,cuadrilla:'Cuadrilla 1'});}
+      if(k>=3&&r()<0.6)out.caidos.push({...base(fechaMenos(Math.floor(r()*7)),'09:00',Date.now()-r()*6048e5),lote,cintaSem:sk%100,cantidad:1+Math.floor(r()*5),causa:pick(['Viento','Peso del racimo','Sin apuntalar','Enfermedad'])});}}
+  for(const lote of L)for(let pl=1;pl<=3;pl++){const ha=10+Math.floor(r()*3);const hn=ha+(r()<0.2?0:1);out.foliar.push({...base(fechaMenos(2),'09:30',Date.now()-1728e5),lote,planta:pl,hAnt:ha,hAct:hn,dias:7,emision:hn-ha});
+    out.sanidad.push({...base(fechaMenos(2),'10:00',Date.now()-1728e5+pl),lote,planta:pl,hf:9+Math.floor(r()*4),grado:Math.floor(r()*4),otras:''});}
+  const trab=['Pedro Suárez','Juan Lindao','Miguel Pozo','Ángel Reyes','Byron Quimí'];
+  for(let d=6;d>=0;d--)for(const t of trab){const lab=pick(['Deshoje','Deshije','Apuntalamiento','Cosecha','Fumigación','Empaque']);const tar=lab==='Empaque'||lab==='Cosecha'?18:15;
+    out.labores.push({...base(fechaMenos(d),'15:00',Date.now()-d*864e5-r()*1e6),trabajador:t,labor:lab,lote:pick(L),cantidad:1,unidad:'jornal',tarifa:tar,valor:tar});}
+  const prods=[['Finca San José',620,598],['Finca La Esperanza',480,471],['Finca El Rosario',350,312]];
+  for(const [pr,o,rc] of prods){const bruto=rc*7.25,base2=bruto-rc*0.35-90,ret=base2*0.01;out.liquidaciones.push({...base(fechaMenos(1),'16:00',Date.now()-864e5),semana:SEM.sem,productor:pr,cajasOrden:o,cajasRec:rc,precio:7.25,bonif:0,carton:+(rc*0.35).toFixed(2),transporte:90,anticipo:0,retPct:1,bruto,ret,total:base2-ret,cumple:rc/o*100});}
+  return out;
+}
+async function cargarDemo(){
+  if(!db)return;const datos=demo();const total=Object.values(datos).reduce((a,x)=>a+x.length,0);
+  $('cf-demo-res').textContent='Cargando '+total+' registros de ejemplo…';
+  try{if(LOCAL){for(const [c,arr] of Object.entries(datos))db.collection(c).addMany(arr);db.flush();}
+    else{for(const [c,arr] of Object.entries(datos))for(const d of arr)await db.collection(c).add(d);}
+    $('cf-demo-res').textContent='Listo: '+total+' registros de ejemplo. Recorre las pantallas para verlos.';}
+  catch(e){$('cf-demo-res').textContent=e?.code==='quota_exceeded'?'La base de datos se llenó antes de terminar.':'No se pudieron cargar todos los datos.';}
+}
+(()=>{const s=document.querySelector('section[data-v="config"]');const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<h2 style="font-size:20px">Datos de ejemplo</h2><p class="mut" style="margin:0">Carga una semana de una finca demo de Ecuador (racimos, cajas, merma, enfunde, labores, liquidaciones) para mostrar la app llena. Son datos inventados y quedan marcados como demo.</p><div class="row"><button class="btn" type="button" id="cf-demo">Cargar datos de ejemplo</button><button class="btn o" type="button" id="cf-reset" hidden>Borrar todo y empezar de cero</button></div><p class="mut" id="cf-demo-res" style="margin:0"></p>`;
+  s.appendChild(c);
+  $('cf-demo').addEventListener('click',()=>{if(sellada()){$('cf-demo-res').textContent='La jornada de hoy está sellada.';return;}cargarDemo();});
+  $('cf-reset').addEventListener('click',()=>{if(LOCAL&&confirm('Se borran todos los datos guardados en este navegador. ¿Continuar?')){db.reset();$('cf-demo-res').textContent='Datos borrados.';}});})();
+
 /* ---------- arranque ---------- */
 addEventListener('hashchange',ruta);ruta();llenar();pintar();setInterval(()=>{$('c-turno').textContent='Turno actual: '+turnoDe(ahora())+'. Se guarda solo con cada caja.';},60000);
 (async()=>{
   const sinDatos=setTimeout(()=>aviso('No se pudo llegar a la base de datos todavía. Lo que ves puede estar desactualizado.'),10000);
-  try{db=await claude.use('db');}catch{db=null;}
-  try{assets=await claude.use('assets');}catch{assets=null;}
-  try{sample=await claude.use('sample');if(sample){const lim=await sample.limits?.();if(lim&&!lim.images)sample=null;}}catch{sample=null;}
+  const enClaude=typeof self.claude!=='undefined'&&typeof self.claude.use==='function';
+  if(enClaude){try{db=await claude.use('db');}catch{db=null;}
+    try{assets=await claude.use('assets');}catch{assets=null;}
+    try{sample=await claude.use('sample');if(sample){const lim=await sample.limits?.();if(lim&&!lim.images)sample=null;}}catch{sample=null;}}
+  else{LOCAL=true;db=localDb();$('cf-reset').hidden=false;}
   if(!db){clearTimeout(sinDatos);aviso('Esta vista no tiene base de datos: entra con tu cuenta para guardar.');return;}
-  const ok=()=>{clearTimeout(sinDatos);enLinea=true;if(!sellada())aviso('');};
+  const ok=()=>{clearTimeout(sinDatos);enLinea=true;if(!sellada())aviso(LOCAL?'Modo prototipo: los datos se guardan solo en este navegador. La IA de fotos funciona dentro de Claude.':'',LOCAL?'ok':'warn');};
   const err=()=>{clearTimeout(sinDatos);enLinea=false;vivo();aviso('Se perdió la conexión con los datos. Recarga más tarde.','bad');};
   let pend=0;const repintar=()=>{ultAct=Date.now();if(pend)return;pend=requestAnimationFrame(()=>{pend=0;pintar();});};
   db.doc('config/main').onSnapshot(s=>{if(s.exists)cfg={...DEFAULT,...s.data()};llenar();repintar();if(!s.metadata.fromCache)ok();},err);
