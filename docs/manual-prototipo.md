@@ -28,7 +28,7 @@ Queda el ícono de AgroBanano en la pantalla y se abre como cualquier app.
 
 ## Elegir la finca
 
-Debajo del nombre AgroBanano hay una lista con las fincas del productor. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
+Debajo del nombre AgroBanano hay una lista con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Ajustes): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
 
 En esta versión de prueba el análisis de fotos con IA todavía no está activo: los defectos, las manos y el calibre se registran a mano. Todo lo demás funciona.
 
@@ -99,7 +99,7 @@ En **Panel del día**, al final, escribe el responsable y toca **Sellar jornada*
 
 ## Configuración
 
-Productor, fincas con sus lotes (una por línea, por ejemplo `Finca La Ceiba: L01, L02, L03`), empacadora, empacadores, semanas del ciclo del lote, peso neto de caja, tolerancia, precio, porcentaje de raquis, turnos y líneas de empaque. Todo se puede cambiar.
+Productor, fincas con sus lotes (cada finca en su propio recuadro, con **+ Agregar finca** y **Quitar**), empacadora, empacadores, semanas del ciclo del lote, peso neto de caja, tolerancia, precio, porcentaje de raquis, turnos y líneas de empaque. Todo se puede cambiar.
 
 ## Lo que todavía no tiene
 

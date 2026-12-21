@@ -199,7 +199,7 @@ section[data-v].on{display:flex}
     <div class="grid2">
       <label>Productor o empresa<input id="cf-finca" type="text"></label>
       <label>Empacadora<input id="cf-emp" type="text"></label>
-      <label style="grid-column:1/-1">Fincas y lotes (una finca por línea: Nombre: L01, L02, L03)<textarea id="cf-fincas" rows="4"></textarea></label>
+      <div class="fx-box" style="grid-column:1/-1"><div><strong>Fincas y lotes</strong><div class="mut" style="font-size:13px">Escribe el nombre de cada finca y sus lotes separados por coma. Luego toca Guardar configuración.</div></div><div id="cf-flist"></div><div class="row"><button type="button" class="btn o" id="cf-fadd">+ Agregar finca</button><button type="submit" class="btn k">Guardar fincas</button></div></div>
       <label>Semanas hasta la primera cosecha<input id="cf-p1" type="number" step="1" min="20" max="70"></label>
       <label>Semanas entre cosechas de hijos<input id="cf-p2" type="number" step="1" min="8" max="40"></label>
       <label>Empacadores (separados por coma)<input id="cf-empac" type="text"></label>
@@ -240,6 +240,12 @@ section[data-v].on{display:flex}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) #nav-s a[aria-current=page],:root:not([data-theme]) .seg button[aria-pressed=true]{background:var(--yel);color:#15201A;border-color:var(--yel)}}
 
 /* ---- menú y submenú ---- */
+.fsel option{background:#FFFFFF;color:#15201A}
+.fx-box{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#cf-flist{display:flex;flex-direction:column;gap:10px}
+.fx-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.fx-del{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+@media (max-width:560px){.fx-row{grid-template-columns:1fr}.fx-del{justify-self:start}}
 @media (min-width:701px){.brand-row{flex:1 1 auto}.fsel-w{margin-left:8px}}
 nav#nav-g{gap:6px}
 nav#nav-g a{gap:8px;padding:0 16px;font-weight:600;color:rgba(244,245,239,.85);transition:background .15s}
