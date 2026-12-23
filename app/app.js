@@ -63,7 +63,7 @@ const icono=n=>`<span class="ic" aria-hidden="true"><svg width="20" height="20" 
 function ruta(){
   const v=vistas.includes(location.hash.slice(1))?location.hash.slice(1):'panel';
   const area=AREAS.find(a=>a[1].some(x=>x[0]===v));
-  $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}" aria-label="${esc(a[0])}">${icono(a[0])}<span class="lg">${esc(a[0])}</span><span class="sh" aria-hidden="true">${esc(ACORTO[a[0]]||a[0])}</span></a>`).join('');
+  $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}">${icono(a[0])}<span>${esc(a[0])}</span></a>`).join('');
   $('nav-s').innerHTML=`<span class="sn-area" aria-hidden="true">${icono(area[0])}${esc(area[0])}</span>`+area[1].map(([k,n])=>`<a href="#${k}" aria-current="${k===v?'page':'false'}">${esc(n)}</a>`).join('');
   $('subnav-w').style.display=area[1].length>1?'':'none';
   requestAnimationFrame(()=>document.querySelectorAll('#nav-g a[aria-current=page],#nav-s a[aria-current=page]').forEach(a=>{const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}));
@@ -191,7 +191,7 @@ seccion('sanidad','Sanidad y Sigatoka','Foto de la hoja: la IA estima el grado d
 
 /* Panel del día */
 seccion('panel','Así va el día','Todo lo de hoy en un vistazo: racimos, cajas, merma y dinero. Se actualiza solo mientras registran.',
- `<div class="vivo" id="pn-vivo"><i></i><span>Conectando…</span></div><div class="grid2" id="pn-kpi"></div><div class="card"><h2 style="font-size:20px">Cada lote, medido antes de la piscina</h2><div class="scroll"><table id="pn-tab" style="width:100%;border-collapse:collapse;font-size:14px;min-width:760px"></table></div><p class="mut" style="margin:0">Exacto por racimo registrado. La merma prevista sale de los defectos confirmados y de los rechazos.</p></div><div class="card" id="pn-acta"></div>`);
+ `<div class="hero" id="pn-hero"></div><div class="vivo" id="pn-vivo"><i></i><span>Conectando…</span></div><div class="grid2" id="pn-kpi"></div><div class="card"><h2 style="font-size:20px">Cada lote, medido antes de la piscina</h2><div class="scroll"><table id="pn-tab" style="width:100%;border-collapse:collapse;font-size:14px;min-width:760px"></table></div><p class="mut" style="margin:0">Exacto por racimo registrado. La merma prevista sale de los defectos confirmados y de los rechazos.</p></div><div class="card" id="pn-acta"></div>`);
 
 /* Turnos y ranking */
 seccion('turnos','Turnos y ranking','Cómo rinde cada turno, cada embalador y cada línea. Se actualiza solo mientras registran.',
@@ -490,6 +490,11 @@ function pintar(){
   // panel del día
   const ratio=k.proc?k.C.length/k.proc:0;const costo=usd(k.mermaLb)+usd(k.reg);
   const ord=D.ordenes.filter(o=>o.fecha===hoy).reduce((a,o)=>a+(+o.cajas||0),0);
+  {const fr=Object.values(k.lotes).reduce((a,x)=>a+x.fruta,0);
+   const bars=[['Avance de la orden',ord?k.C.length/ord*100:null],['Cajas en rango',k.C.length?k.enR/k.C.length*100:null],['Racimos sin defectos',k.R.length?k.R.filter(r=>!(r.defectos||[]).length).length/k.R.length*100:null],['Fruta aprovechada',fr?100-k.mermaLb/fr*100:null]].filter(b=>b[1]!=null).map(([n,v])=>[n,Math.max(0,Math.min(100,v))]);
+   const idx=bars.length?Math.round(bars.reduce((a,b)=>a+b[1],0)/bars.length):0;const peor=[...bars].sort((a,b)=>a[1]-b[1])[0];
+   $('pn-hero').innerHTML=`<div><h2>${bars.length?'Lo que más frena hoy: '+esc(peor[0].toLowerCase()):'Todavía no hay registros hoy'}</h2><p class="m">${esc(todas()?'Todas las fincas':fActual().nombre)} · ${k.C.length} cajas${ord?' de '+ord+' pedidas':''} · ${k.R.length} racimos</p><div class="ring" style="--v:${idx}" role="img" aria-label="Índice del día ${idx} de 100"><big>${idx}</big><small>índice del día</small></div></div>
+    <div>${bars.map(([n,v])=>`<div class="per"><div><span>${esc(n)}</span><span>${Math.round(v)} %</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('')||'<p class="m">Registra racimos y cajas para ver el avance.</p>'}</div>`;}
   $('pn-kpi').innerHTML=[['Racimos registrados',k.R.length,k.R.filter(r=>r.decision==='rechazo_total').length+' rechazados en patio'],['Cajas',k.C.length,ord?Math.round(k.C.length/ord*100)+' % de la orden de '+ord:(k.C.length?Math.round(k.enR/k.C.length*100)+' % en rango':'sin cajas')],['Ratio',k.proc&&k.C.length?fx(ratio,2):'-','cajas por racimo procesado'],['Cajas en la última hora',k.C.filter(c=>(c.creado||0)>Date.now()-36e5).length,'turno actual: '+turnoDe(ahora())],['Merma prevista','$'+fx(usd(k.mermaLb),2),fx(k.mermaLb,0)+' lb antes de la piscina'],['Fruta regalada','$'+fx(usd(k.reg),2),fx(k.reg,1)+' lb de sobrepeso'],['Pérdida por caja',k.C.length?'$'+fx(costo/k.C.length,2):'-','merma + sobrepeso'],['Acierto de la IA',k.conIA?Math.round(k.ok/k.conIA*100)+' %':'-',k.conIA+' racimos analizados con foto']]
     .map(([a,b,c])=>`<div class="card" style="gap:2px"><div class="mut">${esc(a)}</div><div class="big">${esc(b)}</div><div class="mut" style="font-size:13px">${esc(c)}</div></div>`).join('');
   $('pn-tab').innerHTML=`<thead><tr>${TH('left')}Lote</th>${TH()}Racimos</th>${TH()}Peso prom.</th>${TH()}Fruta a piscina (lb)</th>${TH()}Con defectos</th>${TH()}Rechazos</th>${TH()}Merma prevista</th>${TH()}Muestras de merma</th></tr></thead><tbody>`+
@@ -552,42 +557,51 @@ function rendimiento(per){
 function vivo(){const t=ultAct?new Date(ultAct):null;const txt=!db?'Sin conexión a la base de datos':enLinea?'En vivo · actualizado '+(t?String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'):'—'):'Conectando…';
   for(const id of['pn-vivo','tr-vivo']){const el=$(id);if(!el)continue;el.classList.toggle('off',!db||!enLinea);el.querySelector('span').textContent=txt;}}
 
-/* ---------- apariencia (se guarda en cada equipo) ---------- */
+/* ---------- apariencia (se guarda en cada equipo; modelo agentIA RAMIREZ) ---------- */
 const AP_KEY='agrobanano_apariencia';
-const PALETAS=[
- ['Claros',[['banano','Banano','#F4F5EF','#1E6B42'],['cielo','Cielo','#F2F6FB','#1F6FB2']]],
- ['Medios',[['arena','Arena','#E9E1D1','#A0522D'],['salvia','Salvia','#D7E0D3','#2F4A3A']]],
- ['Oscuros',[['noche','Noche verde','#0E1511','#F2C230'],['grafito','Grafito','#121418','#F28C38']]],
- ['Especiales',[['auto','Automático','#F4F5EF','#0E1511'],['sol','Alto contraste','#FFFFFF','#000000']]]];
-const OSCUROS=['noche','grafito'];
-let AP={tema:'auto',letra:'normal',vista:'normal'};
-try{AP={...AP,...JSON.parse(localStorage.getItem(AP_KEY)||'{}')};}catch{}
-if(AP.tema==='light')AP.tema='banano';if(AP.tema==='dark')AP.tema='noche';
-function aplicarAp(){const r=document.documentElement;
-  if(AP.tema==='auto'){r.removeAttribute('data-theme');r.removeAttribute('data-pal');}
-  else{r.dataset.theme=OSCUROS.includes(AP.tema)?'dark':'light';if(AP.tema==='sol'||AP.tema==='banano')r.removeAttribute('data-pal');else r.dataset.pal=AP.tema;}
-  r.dataset.contraste=AP.tema==='sol'?'1':'0';r.dataset.letra=AP.letra;r.dataset.vista=AP.vista;
-  document.querySelectorAll('#ap-panel [data-k]').forEach(b=>b.setAttribute('aria-pressed',String(AP[b.dataset.k]===b.dataset.v)));}
+// [nombre, principal, resalte, acento claro, acento oscuro, fondo claro, fondo oscuro, tarjeta oscura]
+const TEMAS={banano:['AgroBanano','#15201A','#F2C230','#1E6B42','#F2C230','#F4F5EF','#0E1511','#18221C'],
+ agentia:['agentIA','#0b0f1a','#c8f031','#557a00','#c8f031','#f3f4ef','#090c15','#141a29'],
+ banca:['Banca','#0a3d62','#8fd6ff','#0a5c96','#7fcbf7','#edf3f7','#07131c','#112330'],
+ esmeralda:['Esmeralda','#0b4f45','#93f0cb','#0b6b5c','#7fe3bf','#eff6f3','#071411','#10251f'],
+ vino:['Vino','#5b1230','#ffc2b8','#8c1c48','#ff9db5','#f8f2f3','#160910','#28121b'],
+ ultramar:['Ultramar','#1d2bd8','#ffffff','#1d2bd8','#a3aaff','#f1f2f9','#0a0b16','#171a2c']};
+const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+let AP={tema:'banano',color:'#1d2bd8',modo:'auto',tipo:'Moderna',letra:'normal',vista:'normal'};
+try{const g=JSON.parse(localStorage.getItem(AP_KEY)||'{}');AP={...AP,...g};}catch{}
+if(!TEMAS[AP.tema]&&AP.tema!=='propio'){if(AP.tema==='sol')AP.modo='sol';else if(['noche','grafito','dark'].includes(AP.tema))AP.modo='dark';AP.tema='banano';}
+if(!['auto','light','dark','sol'].includes(AP.modo))AP.modo='auto';
+function aplicarAp(){const r=document.documentElement,st=r.style,co=/^#[0-9a-f]{6}$/i.test(AP.color)?AP.color:'#1d2bd8';
+  const T=TEMAS[AP.tema]||['Color propio',co,lum(co)>.4?'#0b0f1a':'#ffffff',co,`color-mix(in srgb,${co} 45%,#fff)`,'#f3f4f6','#0b0d13','#171a23'];
+  const P={pri:T[1],prii:lum(T[1])>.4?'#0b0f1a':'#ffffff',hi:T[2],hii:lum(T[2])>.4?'#0b0f1a':'#ffffff',acl:T[3],acd:T[4],bgl:T[5],bgd:T[6],cdd:T[7],
+    tit:{Moderna:'Manrope,system-ui,sans-serif','Clásica':'Georgia,serif',Sobria:'Inter,system-ui,sans-serif'}[AP.tipo]||'Manrope,system-ui,sans-serif'};
+  for(const[k,v]of Object.entries(P))st.setProperty('--'+k,v);
+  if(AP.modo==='auto')r.removeAttribute('data-theme');else r.dataset.theme=AP.modo==='dark'?'dark':'light';
+  r.dataset.contraste=AP.modo==='sol'?'1':'0';r.dataset.letra=AP.letra;r.dataset.vista=AP.vista;
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=T[1];}
 function guardarAp(){try{localStorage.setItem(AP_KEY,JSON.stringify(AP));}catch{}}
 let apPrevFoco=null;
-function abrirAp(){const p=$('ap-panel');apPrevFoco=document.activeElement;p.hidden=false;document.body.classList.add('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','true');requestAnimationFrame(()=>p.querySelector('[aria-pressed=true]')?.focus());}
-function cerrarAp(){const p=$('ap-panel');if(p.hidden)return;p.hidden=true;document.body.classList.remove('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','false');apPrevFoco?.focus?.();}
-(()=>{const SEG=[['letra','Tamaño de letra',[['normal','Normal'],['grande','Grande'],['muygrande','Muy grande']]],
-  ['vista','Modo de ver',[['normal','Normal'],['compacta','Compacta','Ver más datos en el celular'],['campo','Campo','Botones grandes, para guantes']]]];
+function pintarAp(){const co=/^#[0-9a-f]{6}$/i.test(AP.color)?AP.color:'#1d2bd8';
+  const sel=(k,ops)=>`<select data-c="${k}">${ops.map(([v,n])=>`<option value="${v}" ${AP[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  const tiles=[...Object.entries(TEMAS),['propio',['Color propio',co,lum(co)>.4?'#0b0f1a':'#ffffff',co,'','#f3f4f6']]];
   $('ap-panel').innerHTML=`<div class="ap-fondo" data-cerrar="1"></div><div class="ap-hoja" role="dialog" aria-modal="true" aria-labelledby="ap-tit">
-    <div class="ap-cab"><h2 id="ap-tit">Apariencia</h2><button type="button" class="ap-x" data-cerrar="1" aria-label="Cerrar">✕</button></div>
-    <div class="ap-cuerpo"><div class="ap-blq"><h3>Colores</h3>`+
-    PALETAS.map(([g,ops])=>`<div class="ap-grp">${esc(g)}</div><div class="ap-temas">${ops.map(([v,n,c1,c2])=>`<button type="button" class="ap-tema" data-k="tema" data-v="${v}"><span class="sw" aria-hidden="true"><i style="background:${c1}"></i><i style="background:${c2}"></i></span><span>${esc(n)}</span></button>`).join('')}</div>`).join('')+
-    `<p class="mut ap-nota">Automático sigue el modo claro u oscuro del celular. Alto contraste se lee mejor al sol.</p></div>`+
-    SEG.map(([k,t,ops])=>`<div class="ap-blq"><h3>${esc(t)}</h3><div class="seg" role="group" aria-label="${esc(t)}">${ops.map(([v,n,d])=>`<button type="button" data-k="${k}" data-v="${v}">${esc(n)}${d?`<small>${esc(d)}</small>`:''}</button>`).join('')}</div></div>`).join('')+
-    `<p class="mut ap-nota">Se guarda solo en este equipo. Cada celular o tablet puede tener su propia forma de ver.</p></div>
-    <div class="ap-pie"><button type="button" class="btn k" data-cerrar="1">Listo</button></div></div>`;
-  $('ap-panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){AP[b.dataset.k]=b.dataset.v;aplicarAp();guardarAp();return;}if(e.target.closest('[data-cerrar]'))cerrarAp();});
-  $('ap-panel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cerrarAp();}
-    if(e.key==='Tab'){const f=[...$('ap-panel').querySelectorAll('.ap-hoja button')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-  const br=document.querySelector('.brand');const w=document.createElement('div');w.className='brand-row';br.replaceWith(w);w.appendChild(br);
-  w.insertAdjacentHTML('beforeend','<button class="ap-btn" type="button" id="ap-abrir" aria-expanded="false" aria-controls="ap-panel" aria-haspopup="dialog" aria-label="Apariencia" title="Apariencia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="ap-t">Apariencia</span></button>');
-  $('ap-abrir').addEventListener('click',()=>$('ap-panel').hidden?abrirAp():cerrarAp());
+   <h2 id="ap-tit">Apariencia</h2><p class="m">El cambio se ve al instante y queda guardado en este equipo.</p>
+   <div class="tem">${tiles.map(([k,T])=>`<button type="button" data-tema="${k}" aria-pressed="${AP.tema===k}"><i style="background:${T[5]}"><span style="background:${T[1]}"><u style="background:${T[2]};margin-inline:8px"></u></span><span><u style="background:${T[3]}"></u><u style="background:${T[3]};opacity:.35;margin-top:0"></u></span></i>${esc(T[0])}</button>`).join('')}</div>
+   <div class="ap-f"><label>Color propio<input type="color" data-c="color" value="${co}"></label>
+    <label>Modo${sel('modo',[['auto','Automático'],['light','Claro'],['dark','Oscuro'],['sol','Alto contraste (sol)']])}</label>
+    <label>Títulos${sel('tipo',[['Moderna','Moderna'],['Clásica','Clásica'],['Sobria','Sobria']])}</label>
+    <label>Tamaño de letra${sel('letra',[['normal','Normal'],['grande','Grande'],['muygrande','Muy grande']])}</label>
+    <label>Modo de ver${sel('vista',[['normal','Normal'],['compacta','Compacta (ver más en el celular)'],['campo','Campo (botones grandes)']])}</label></div>
+   <div class="row"><button type="button" class="btn o" data-cerrar="1">Cerrar</button></div></div>`;}
+function abrirAp(){const p=$('ap-panel');apPrevFoco=document.activeElement;pintarAp();p.hidden=false;document.body.classList.add('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','true');requestAnimationFrame(()=>p.querySelector('[aria-pressed=true]')?.focus());}
+function cerrarAp(){const p=$('ap-panel');if(p.hidden)return;p.hidden=true;document.body.classList.remove('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','false');apPrevFoco?.focus?.();}
+(()=>{const P=$('ap-panel');
+  P.addEventListener('click',e=>{const t=e.target.closest('[data-tema]');if(t){AP.tema=t.dataset.tema;aplicarAp();guardarAp();P.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));return;}if(e.target.closest('[data-cerrar]'))cerrarAp();});
+  const cambio=e=>{const c=e.target.dataset.c;if(!c)return;AP[c]=e.target.value;if(c==='color'){AP.tema='propio';P.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tema==='propio')));}aplicarAp();guardarAp();};
+  P.addEventListener('change',cambio);P.addEventListener('input',e=>{if(e.target.dataset.c==='color')cambio(e);});
+  P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cerrarAp();}
+    if(e.key==='Tab'){const f=[...P.querySelectorAll('.ap-hoja button,.ap-hoja select,.ap-hoja input')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+  $('ap-abrir').addEventListener('click',()=>P.hidden?abrirAp():cerrarAp());
   aplicarAp();})();
 
 /* ---------- modo prototipo: base en este navegador ---------- */

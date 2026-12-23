@@ -23,23 +23,24 @@ Queda el ícono de AgroBanano en la pantalla y se abre como cualquier app.
 
 ## Moverse por la app
 
-- **En el celular:** las seis áreas están abajo, como en cualquier app: Resumen (Indicadores), Empaque (Empacadora), Campo, Personal, Productores y Ajustes (Configuración). Arriba aparecen las secciones del área elegida; se deslizan de lado con el dedo.
-- **En la computadora:** las áreas están arriba, con su ícono, y las secciones justo debajo.
+- **En la computadora:** las seis áreas (Indicadores, Empacadora, Campo, Personal, Productores y Configuración) están en el menú lateral izquierdo, con su ícono. Las secciones del área elegida aparecen arriba, como botones.
+- **En el celular:** las áreas están en la banda oscura de arriba y se deslizan de lado con el dedo. Debajo están las secciones del área.
 
 ## Elegir la finca
 
-Debajo del nombre AgroBanano hay una lista con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Ajustes): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
+Arriba, junto al botón **Apariencia**, está la lista **Finca** con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Ajustes): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
 
 En esta versión de prueba el análisis de fotos con IA todavía no está activo: los defectos, las manos y el calibre se registran a mano. Todo lo demás funciona.
 
 ## Cambiar la apariencia
 
-Toca el botón del sol, arriba a la derecha (en computadora dice **Apariencia**). Se abre una ventana aparte; al terminar toca **Listo**. Cada celular o tablet guarda su propia forma de ver.
+Toca **Apariencia**, arriba. Se abre una ventana y el cambio se ve al instante; queda guardado en ese equipo.
 
-- **Colores:** seis combinaciones de dos colores. Claros: Banano y Cielo. Medios: Arena y Salvia. Oscuros: Noche verde y Grafito. También Automático (sigue el modo claro u oscuro del celular) y Alto contraste, para trabajar al sol.
+- **Tema:** AgroBanano, agentIA, Banca, Esmeralda, Vino, Ultramar o **Color propio** (eliges el color de la empresa).
+- **Modo:** automático (sigue al celular), claro, oscuro o alto contraste para trabajar al sol.
+- **Títulos:** moderna, clásica o sobria.
 - **Tamaño de letra:** normal, grande o muy grande.
-- **Modo de ver:** normal; compacta, para ver más datos en la pantalla del celular; o campo, con botones y casillas grandes para usar con guantes o manos mojadas.
-
+- **Modo de ver:** normal; compacta, para ver más datos en el celular; o campo, con botones grandes para usar con guantes.
 
 ## Qué hace cada rol
 
