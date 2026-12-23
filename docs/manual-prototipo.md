@@ -24,11 +24,11 @@ Queda el ícono de AgroBanano en la pantalla y se abre como cualquier app.
 ## Moverse por la app
 
 - **En la computadora:** las seis áreas (Indicadores, Empacadora, Campo, Personal, Productores y Configuración) están en el menú lateral izquierdo, con su ícono. Las secciones del área elegida aparecen arriba, como botones.
-- **En el celular:** las áreas están en la banda oscura de arriba y se deslizan de lado con el dedo. Debajo están las secciones del área.
+- **En el celular:** las áreas están en la barra de abajo: Resumen (Indicadores), Empaque (Empacadora), Campo, Personal y **Más**, que abre Productores y Ajustes (Configuración). Arriba aparecen las secciones del área; se deslizan de lado con el dedo.
 
 ## Elegir la finca
 
-Arriba, junto al botón **Apariencia**, está la lista **Finca** con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Configuración): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
+Arriba, junto al botón **Apariencia**, está la lista **Finca** con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Configuración, que en el celular está en Más → Ajustes): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
 
 En esta versión de prueba el análisis de fotos con IA todavía no está activo: los defectos, las manos y el calibre se registran a mano. Todo lo demás funciona.
 
@@ -36,10 +36,11 @@ En esta versión de prueba el análisis de fotos con IA todavía no está activo
 
 Toca **Apariencia**, arriba. Se abre una ventana y el cambio se ve al instante; queda guardado en ese equipo.
 
-- **Tema:** AgroBanano, agentIA, Banca, Esmeralda, Vino, Ultramar o **Color propio** (eliges el color de la empresa).
+- **Tema:** agentIA (el que viene de inicio), Banca, Esmeralda, Vino, Ultramar, AgroBanano o **Color propio** (eliges el color de la empresa). Cada tema combina dos colores en degradado.
 - **Modo:** automático (sigue al celular), claro, oscuro o alto contraste para trabajar al sol.
 - **Títulos:** moderna, clásica o sobria.
 - **Tamaño de letra:** normal, grande o muy grande.
+- **Relleno:** degradado o liso, si prefieres colores planos.
 - **Modo de ver:** normal; compacta, para ver más datos en el celular; o campo, con botones grandes para usar con guantes.
 
 ## Qué hace cada rol

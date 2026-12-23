@@ -57,13 +57,15 @@ const AICON={
  'Campo':'<path d="M12 21c0-6 3-10 8-12-1 6-4 10-8 12zM12 21c0-5-2-8-7-10 1 5 3 8 7 10z"/><path d="M12 21V11"/>',
  'Personal':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/>',
  'Productores':'<path d="M3 8h11v8H3zM14 11h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  'Más':'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
  'Configuración':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
+const ACORTO2={};
 const ACORTO={'Indicadores':'Resumen','Empacadora':'Empaque','Configuración':'Ajustes'};
 const icono=n=>`<span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AICON[n]||''}</svg></span>`;
 function ruta(){
   const v=vistas.includes(location.hash.slice(1))?location.hash.slice(1):'panel';
   const area=AREAS.find(a=>a[1].some(x=>x[0]===v));
-  $('nav-g').innerHTML=AREAS.map(a=>`<a href="#${a[1][0][0]}" aria-current="${a===area?'page':'false'}">${icono(a[0])}<span>${esc(a[0])}</span></a>`).join('');
+  const ix=AREAS.indexOf(area);$('nav-g').innerHTML=AREAS.map((a,i)=>`<a href="#${a[1][0][0]}" class="${i>=4?'extra':''}" aria-current="${a===area?'page':'false'}">${icono(a[0])}<span class="lg">${esc(a[0])}</span><span class="sh">${esc(ACORTO[a[0]]||a[0])}</span></a>`).join('')+`<button type="button" class="mas" aria-expanded="false" aria-current="${ix>=4?'page':'false'}">${icono('Más')}<span>Más</span></button>`;$('nav-g').classList.remove('abierto');
   $('nav-s').innerHTML=`<span class="sn-area" aria-hidden="true">${icono(area[0])}${esc(area[0])}</span>`+area[1].map(([k,n])=>`<a href="#${k}" aria-current="${k===v?'page':'false'}">${esc(n)}</a>`).join('');
   $('subnav-w').style.display=area[1].length>1?'':'none';
   requestAnimationFrame(()=>document.querySelectorAll('#nav-g a[aria-current=page],#nav-s a[aria-current=page]').forEach(a=>{const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}));
@@ -559,21 +561,25 @@ function vivo(){const t=ultAct?new Date(ultAct):null;const txt=!db?'Sin conexió
 
 /* ---------- apariencia (se guarda en cada equipo; modelo agentIA RAMIREZ) ---------- */
 const AP_KEY='agrobanano_apariencia';
-// [nombre, principal, resalte, acento claro, acento oscuro, fondo claro, fondo oscuro, tarjeta oscura]
-const TEMAS={banano:['AgroBanano','#15201A','#F2C230','#1E6B42','#F2C230','#F4F5EF','#0E1511','#18221C'],
- agentia:['agentIA','#0b0f1a','#c8f031','#557a00','#c8f031','#f3f4ef','#090c15','#141a29'],
- banca:['Banca','#0a3d62','#8fd6ff','#0a5c96','#7fcbf7','#edf3f7','#07131c','#112330'],
- esmeralda:['Esmeralda','#0b4f45','#93f0cb','#0b6b5c','#7fe3bf','#eff6f3','#071411','#10251f'],
- vino:['Vino','#5b1230','#ffc2b8','#8c1c48','#ff9db5','#f8f2f3','#160910','#28121b'],
- ultramar:['Ultramar','#1d2bd8','#ffffff','#1d2bd8','#a3aaff','#f1f2f9','#0a0b16','#171a2c']};
+// [nombre, principal, resalte, acento claro, acento oscuro, fondo claro, fondo oscuro, tarjeta oscura, segundo color del degradado, segundo resalte]
+const TEMAS={agentia:['agentIA','#0b0f1a','#c8f031','#557a00','#c8f031','#f3f4ef','#090c15','#141a29','#17483f','#7fe08a'],
+ banca:['Banca','#0a3d62','#8fd6ff','#0a5c96','#7fcbf7','#edf3f7','#07131c','#112330','#1479a8','#8ff0e0'],
+ esmeralda:['Esmeralda','#0b4f45','#93f0cb','#0b6b5c','#7fe3bf','#eff6f3','#071411','#10251f','#12805f','#d2f59a'],
+ vino:['Vino','#5b1230','#ffc2b8','#8c1c48','#ff9db5','#f8f2f3','#160910','#28121b','#a3324f','#ffdca0'],
+ ultramar:['Ultramar','#1d2bd8','#ffffff','#1d2bd8','#a3aaff','#f1f2f9','#0a0b16','#171a2c','#6a2bd8','#cfd4ff'],
+ banano:['AgroBanano','#15201A','#F2C230','#1E6B42','#F2C230','#F4F5EF','#0E1511','#18221C','#1f5a3c','#ffe27a']};
+const vecino=(h,g=28)=>{let[r,gg,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,d=mx-mn;let hh=0,sa=0;
+  if(d){sa=d/(1-Math.abs(2*l-1));hh=mx===r?((gg-b)/d)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;hh*=60;}hh=(hh+g+360)%360;const c=(1-Math.abs(2*l-1))*sa,x=c*(1-Math.abs(hh/60%2-1)),m=l-c/2;
+  const[a,bb,cc]=hh<60?[c,x,0]:hh<120?[x,c,0]:hh<180?[0,c,x]:hh<240?[0,x,c]:hh<300?[x,0,c]:[c,0,x];return'#'+[a,bb,cc].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');};
 const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2];};
-let AP={tema:'banano',color:'#1d2bd8',modo:'auto',tipo:'Moderna',letra:'normal',vista:'normal'};
+let AP={tema:'agentia',color:'#1d2bd8',modo:'auto',tipo:'Moderna',letra:'normal',vista:'normal',relleno:'degradado'};
 try{const g=JSON.parse(localStorage.getItem(AP_KEY)||'{}');AP={...AP,...g};}catch{}
-if(!TEMAS[AP.tema]&&AP.tema!=='propio'){if(AP.tema==='sol')AP.modo='sol';else if(['noche','grafito','dark'].includes(AP.tema))AP.modo='dark';AP.tema='banano';}
+if(!TEMAS[AP.tema]&&AP.tema!=='propio'){if(AP.tema==='sol')AP.modo='sol';else if(['noche','grafito','dark'].includes(AP.tema))AP.modo='dark';AP.tema='agentia';}
+if(!['degradado','liso'].includes(AP.relleno))AP.relleno='degradado';
 if(!['auto','light','dark','sol'].includes(AP.modo))AP.modo='auto';
 function aplicarAp(){const r=document.documentElement,st=r.style,co=/^#[0-9a-f]{6}$/i.test(AP.color)?AP.color:'#1d2bd8';
-  const T=TEMAS[AP.tema]||['Color propio',co,lum(co)>.4?'#0b0f1a':'#ffffff',co,`color-mix(in srgb,${co} 45%,#fff)`,'#f3f4f6','#0b0d13','#171a23'];
-  const P={pri:T[1],prii:lum(T[1])>.4?'#0b0f1a':'#ffffff',hi:T[2],hii:lum(T[2])>.4?'#0b0f1a':'#ffffff',acl:T[3],acd:T[4],bgl:T[5],bgd:T[6],cdd:T[7],
+  const T=TEMAS[AP.tema]||['Color propio',co,lum(co)>.4?'#0b0f1a':'#ffffff',co,`color-mix(in srgb,${co} 45%,#fff)`,'#f3f4f6','#0b0d13','#171a23',vecino(co),lum(co)>.4?vecino('#0b0f1a'):'#ffffff'];const liso=AP.relleno==='liso';
+  const P={pri:T[1],prii:lum(T[1])>.4?'#0b0f1a':'#ffffff',hi:T[2],hii:lum(T[2])>.4?'#0b0f1a':'#ffffff',acl:T[3],acd:T[4],bgl:T[5],bgd:T[6],cdd:T[7],g2:liso?T[1]:T[8],hi2:liso?T[2]:T[9],tn:liso?'0%':'16%',
     tit:{Moderna:'Manrope,system-ui,sans-serif','Clásica':'Georgia,serif',Sobria:'Inter,system-ui,sans-serif'}[AP.tipo]||'Manrope,system-ui,sans-serif'};
   for(const[k,v]of Object.entries(P))st.setProperty('--'+k,v);
   if(AP.modo==='auto')r.removeAttribute('data-theme');else r.dataset.theme=AP.modo==='dark'?'dark':'light';
@@ -583,14 +589,15 @@ function guardarAp(){try{localStorage.setItem(AP_KEY,JSON.stringify(AP));}catch{
 let apPrevFoco=null;
 function pintarAp(){const co=/^#[0-9a-f]{6}$/i.test(AP.color)?AP.color:'#1d2bd8';
   const sel=(k,ops)=>`<select data-c="${k}">${ops.map(([v,n])=>`<option value="${v}" ${AP[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
-  const tiles=[...Object.entries(TEMAS),['propio',['Color propio',co,lum(co)>.4?'#0b0f1a':'#ffffff',co,'','#f3f4f6']]];
+  const tiles=[...Object.entries(TEMAS),['propio',['Color propio',co,lum(co)>.4?'#0b0f1a':'#ffffff',co,'','#f3f4f6','','',vecino(co),'#ffffff']]];
   $('ap-panel').innerHTML=`<div class="ap-fondo" data-cerrar="1"></div><div class="ap-hoja" role="dialog" aria-modal="true" aria-labelledby="ap-tit">
    <h2 id="ap-tit">Apariencia</h2><p class="m">El cambio se ve al instante y queda guardado en este equipo.</p>
-   <div class="tem">${tiles.map(([k,T])=>`<button type="button" data-tema="${k}" aria-pressed="${AP.tema===k}"><i style="background:${T[5]}"><span style="background:${T[1]}"><u style="background:${T[2]};margin-inline:8px"></u></span><span><u style="background:${T[3]}"></u><u style="background:${T[3]};opacity:.35;margin-top:0"></u></span></i>${esc(T[0])}</button>`).join('')}</div>
+   <div class="tem">${tiles.map(([k,T])=>`<button type="button" data-tema="${k}" aria-pressed="${AP.tema===k}"><i style="background:${T[5]}"><span style="background:linear-gradient(150deg,${T[1]} 20%,${T[8]||T[1]})"><u style="background:linear-gradient(100deg,${T[2]},${T[9]||T[2]});margin-inline:8px"></u></span><span><u style="background:linear-gradient(100deg,${T[1]},${T[8]||T[3]})"></u><u style="background:${T[3]};opacity:.35;margin-top:0"></u></span></i>${esc(T[0])}</button>`).join('')}</div>
    <div class="ap-f"><label>Color propio<input type="color" data-c="color" value="${co}"></label>
     <label>Modo${sel('modo',[['auto','Automático'],['light','Claro'],['dark','Oscuro'],['sol','Alto contraste (sol)']])}</label>
     <label>Títulos${sel('tipo',[['Moderna','Moderna'],['Clásica','Clásica'],['Sobria','Sobria']])}</label>
     <label>Tamaño de letra${sel('letra',[['normal','Normal'],['grande','Grande'],['muygrande','Muy grande']])}</label>
+    <label>Relleno${sel('relleno',[['degradado','Degradado'],['liso','Liso']])}</label>
     <label>Modo de ver${sel('vista',[['normal','Normal'],['compacta','Compacta (ver más en el celular)'],['campo','Campo (botones grandes)']])}</label></div>
    <div class="row"><button type="button" class="btn o" data-cerrar="1">Cerrar</button></div></div>`;}
 function abrirAp(){const p=$('ap-panel');apPrevFoco=document.activeElement;pintarAp();p.hidden=false;document.body.classList.add('ap-abierto');$('ap-abrir').setAttribute('aria-expanded','true');requestAnimationFrame(()=>p.querySelector('[aria-pressed=true]')?.focus());}
@@ -683,6 +690,8 @@ async function cargarDemo(){
 let cambiarFinca=v=>{FSEL=v;try{localStorage.setItem(FKEY,v);}catch{}actualizarLotes();llenar();pintar();};
 actualizarLotes();
 $('finca-sel').addEventListener('change',e=>{if(e.target.value==='__nueva'){e.target.value=todas()?'todas':fActual().id;location.hash='#config';setTimeout(agregarFinca,60);return;}cambiarFinca(e.target.value);});
+$('nav-g').addEventListener('click',e=>{const m=e.target.closest('.mas');if(m){const ab=$('nav-g').classList.toggle('abierto');m.setAttribute('aria-expanded',String(ab));}});
+document.addEventListener('click',e=>{if(!e.target.closest('#nav-g'))$('nav-g').classList.remove('abierto');});
 addEventListener('hashchange',ruta);ruta();llenar();pintar();setInterval(()=>{$('c-turno').textContent='Turno actual: '+turnoDe(ahora())+'. Se guarda solo con cada caja.';},60000);
 (async()=>{
   const sinDatos=setTimeout(()=>aviso('No se pudo llegar a la base de datos todavía. Lo que ves puede estar desactualizado.'),10000);

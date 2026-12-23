@@ -11,5 +11,5 @@ const w=dom.window,$=i=>w.document.getElementById(i),r=w.document.documentElemen
  set('modo','auto');console.log('Auto sin data-theme:',!r.hasAttribute('data-theme'));
  const c=$('ap-panel').querySelector('input[data-c=color]');c.value='#aa3300';c.dispatchEvent(new w.Event('input',{bubbles:true}));console.log('Color propio:',r.style.getPropertyValue('--pri'),JSON.parse(w.localStorage.getItem('agrobanano_apariencia')).tema);
  $('ap-panel').querySelector('[data-cerrar]').click();console.log('Cerrada:',$('ap-panel').hidden);
- console.log('Subtítulo:',$('subt').textContent,'| menú:',[...$('nav-g').querySelectorAll('a')].map(a=>a.textContent).join(','));
+ console.log('Subtítulo:',$('subt').textContent,'| menú:',[...$('nav-g').querySelectorAll('a .lg')].map(a=>a.textContent).join(','),'| relleno:',JSON.parse(w.localStorage.getItem('agrobanano_apariencia')).relleno,'| --g2:',r.style.getPropertyValue('--g2'));
  console.log('ERRORES:',err.length?err:'ninguno');process.exit(0);})();
