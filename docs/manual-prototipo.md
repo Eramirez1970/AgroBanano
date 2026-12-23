@@ -28,7 +28,7 @@ Queda el ícono de AgroBanano en la pantalla y se abre como cualquier app.
 
 ## Elegir la finca
 
-Arriba, junto al botón **Apariencia**, está la lista **Finca** con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Ajustes): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
+Arriba, junto al botón **Apariencia**, está la lista **Finca** con las fincas del productor. Para crear una, elige **＋ Agregar finca** en esa lista (o entra a Configuración): escribe el nombre de la finca y sus lotes separados por coma, y toca **Guardar fincas**. Si no escribes lotes, se crea con L01. Al elegir una, todas las pantallas muestran solo sus lotes y sus datos. **Todas las fincas** junta la información para comparar, pero para registrar hay que elegir una finca.
 
 En esta versión de prueba el análisis de fotos con IA todavía no está activo: los defectos, las manos y el calibre se registran a mano. Todo lo demás funciona.
 
