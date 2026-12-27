@@ -81,10 +81,14 @@ Toca **Apariencia**, arriba. Se abre una ventana y el cambio se ve al instante; 
 - **Cosecha, Racimos caídos, Emisión foliar:** registros por lote.
 - **Auditoría con foto:** toma la foto de la planta, elige el tipo de hallazgo y toca donde lo ves.
 - **Sanidad y Sigatoka:** foto de la hoja y grado de Sigatoka por planta. En la versión completa la IA estima el grado.
+- **Aplicaciones (agroquímicos):** registra cada fumigación, fertilización o herbicida por lote, con producto, dosis, hectáreas, responsable y **días sin cosechar ni entrar**. Arriba aparecen los lotes en carencia, y en Cosecha la app avisa si eliges un lote que todavía no se puede cosechar.
 - **Labores y costos:** qué hizo cada trabajador, en qué lote y cuánto cuesta.
 
 ### Dueño
 
+- **Hoy, en un solo flujo** (en Así va el día): tres recuadros con lo que pasó hoy en campo (enfundados, cosechados, caídos, lotes en carencia), en la empacadora (racimos en patio, merma prevista, cajas, en rango) y en el despacho (cajas pedidas, avance, revisiones de calidad, fruta regalada).
+- **La semana** (más abajo en Así va el día): elige la semana y ve racimos cosechados, racimos enfundados, cajas producidas y el precio de la caja, con un gráfico de enfundados de las últimas 8 semanas.
+- **Precio de la caja:** escríbelo cada semana en ese mismo recuadro y toca **Guardar precio**. La app muestra cuánto subió o bajó frente a la semana anterior.
 - **Indicadores → Panel del día:** racimos, cajas, ratio, merma prevista en dólares, fruta regalada y acierto de la IA (en la versión completa), por lote. Se actualiza solo.
 - **Turnos y ranking:** cómo rinde cada turno, qué embalador tiene más cajas en rango y qué línea es más rápida.
 - **Semana y dólar por caja:** el costo de cada caja semana a semana (labores, merma y fruta regalada).

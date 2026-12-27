@@ -1,0 +1,15 @@
+const { JSDOM } = require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(__dirname + '/../prototipo/AgroBanano_prototipo.html','utf8').replace(/<script type="module">[\s\S]*?<\/script>/,'');
+const err=[];const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://l.test/',beforeParse(w){w.requestAnimationFrame=f=>setTimeout(f,0);w.addEventListener('error',e=>err.push(e.message));w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=()=>{};}});
+const w=dom.window,$=i=>w.document.getElementById(i),t=i=>$(i).textContent.replace(/\s+/g,' ').trim();const esp=ms=>new Promise(x=>setTimeout(x,ms));
+(async()=>{await esp(300);$('cf-demo').click();await esp(1500);w.location.hash='#panel';await esp(200);
+ console.log('Flujo:',t('pn-flujo'));console.log('Semana:',t('sm-kpi'));console.log('Gráfico:',t('sm-graf'));
+ $('sm-sel').value=$('sm-sel').options[3].value;$('sm-sel').dispatchEvent(new w.Event('change'));await esp(150);console.log('Semana -3:',t('sm-kpi').slice(0,160));
+ $('sm-sel').value=$('sm-sel').options[0].value;$('sm-sel').dispatchEvent(new w.Event('change'));
+ $('pr-val').value='8.10';$('pr-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await esp(250);console.log('Precio:',t('pr-res'),'|',t('sm-kpi').split('Precio de la caja')[0].slice(-40),t('sm-kpi').split('Precio de la caja')[1]);
+ w.location.hash='#aplicaciones';await esp(150);console.log('Carencias:',t('ap-alerta'));
+ $('f-aplicaciones-lote').value='L03';$('f-aplicaciones-producto').value='Producto X';$('f-aplicaciones-dosis').value='1.5';$('f-aplicaciones-area').value='4';$('f-aplicaciones-carencia').value='5';
+ $('form-aplicaciones').dispatchEvent(new w.Event('submit',{cancelable:true}));await esp(250);console.log('Guardar aplicación:',t('res-aplicaciones'),'|',t('ap-alerta'));
+ w.location.hash='#cosecha';await esp(150);$('f-cosecha-lote').value='L03';$('f-cosecha-lote').dispatchEvent(new w.Event('change'));console.log('Aviso cosecha:',$('co-carencia').hidden?'(oculto)':$('co-carencia').textContent);
+ w.location.hash='#ciclo';await esp(150);console.log('Ciclo L03:',[...$('ci-fichas').children].map(c=>c.textContent.replace(/\s+/g,' ')).find(x=>x.startsWith('L03')).slice(-170));
+ console.log('ERRORES:',err.length?err:'ninguno');process.exit(0);})();

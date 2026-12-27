@@ -49,3 +49,10 @@ Estado: **Hecho** = ya está en el prototipo. **F2** = siguiente. **F3** = despu
 | (idea del socio) Varias fincas por productor | Selector de finca; cada finca con sus lotes; vista de todas juntas | Hecho |
 | (idea del socio) Panel del día primero | La app abre en "Así va el día" | Hecho |
 | (idea del socio) Ciclo del lote | Siembra, etapa, próxima cosecha (40 semanas la primera, 19 los hijos, editables), abono, fumigación y deshije | Hecho |
+| (idea de Control Bananero) Semana con cifras y gráfico | Selector de semana, cosechados, enfundados, cajas y gráfico de enfundados | Hecho |
+| (idea de Control Bananero) Precio spot | Precio de la caja que escribe el productor, con variación semanal | Hecho |
+| (Control Bananero y AGRI) Agroquímicos y cuaderno de campo | Aplicaciones por lote con dosis y días de carencia, aviso en cosecha | Hecho |
+| (idea de AGRI) Campo, planta y puerto en un solo flujo | Franja "Hoy, en un solo flujo" en el panel | Hecho |
+| (AGRI: FREIT) Exportación por pasos | Despacho y embarque con contenedor, nave, sellos y aprobación por pasos | F2 |
+| (AGRI: GRABIT) Formularios sin internet | Versión real que guarda sin señal y sincroniza | F2 |
+| (AGRI: FACTIT, PULZ) Facturación y telemetría | Facturación electrónica SRI; GPS y temperatura del contenedor | F3 |
